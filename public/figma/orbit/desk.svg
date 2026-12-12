@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="illustration/desk">
+<path id="Vector" d="M88 32H12C10.8954 32 10 32.8954 10 34V36C10 37.1046 10.8954 38 12 38H88C89.1046 38 90 37.1046 90 36V34C90 32.8954 89.1046 32 88 32Z" fill="#C4552E"/>
+<path id="Vector_2" d="M52 38H18C16.8954 38 16 38.8954 16 40V48C16 49.1046 16.8954 50 18 50H52C53.1046 50 54 49.1046 54 48V40C54 38.8954 53.1046 38 52 38Z" fill="#C4552E"/>
+<g id="Vector_3">
+<path d="M16 38L12 90ZM84 38L88 90Z" fill="black"/>
+<path d="M16 38L12 90M84 38L88 90" stroke-width="3.5" stroke-linecap="round" stroke="#C4552E"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="illustration/armchair">
+<path id="Vector" d="M24 22C24 15.3333 27.3333 12 34 12H66C72.6667 12 76 15.3333 76 22V44H24V22Z" fill="#4F7DB8"/>
+<path id="Vector_2" d="M30 47C30 42.0294 25.9706 38 21 38C16.0294 38 12 42.0294 12 47V65C12 69.9706 16.0294 74 21 74C25.9706 74 30 69.9706 30 65V47Z" fill="#4F7DB8"/>
+<path id="Vector_3" d="M88 47C88 42.0294 83.9706 38 79 38C74.0294 38 70 42.0294 70 47V65C70 69.9706 74.0294 74 79 74C83.9706 74 88 69.9706 88 65V47Z" fill="#4F7DB8"/>
+<path id="Vector_4" d="M74 50H26C23.7909 50 22 51.7909 22 54V70C22 72.2091 23.7909 74 26 74H74C76.2091 74 78 72.2091 78 70V54C78 51.7909 76.2091 50 74 50Z" fill="#4F7DB8"/>
+<path id="Vector_5" d="M22 74L25 88H30L32 74H22ZM68 74L70 88H75L78 74H68Z" fill="#4F7DB8"/>
+</g>
+</svg>

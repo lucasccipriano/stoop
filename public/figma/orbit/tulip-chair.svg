@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="illustration/tulip-chair">
+<path id="Vector" d="M30 30C30 16 70 16 70 30V50C80 40 93 44 88 56C84 66 70 70 50 70C30 70 16 66 12 56C7 44 20 40 30 50V30Z" fill="#5F6B4C"/>
+<path id="Vector_2" d="M52 70H48V88H52V70Z" fill="#5F6B4C"/>
+<g id="Vector_3">
+<path d="M32 90H68Z" fill="black"/>
+<path d="M32 90H68" stroke-width="4" stroke-linecap="round" stroke="#5F6B4C"/>
+</g>
+</g>
+</svg>
