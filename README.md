@@ -4,6 +4,8 @@ Um marketplace de **móveis em segunda mão** para Lisboa, com uma agente de IA 
 
 A ideia: vender um móvel devia ser tão fácil como tirar uma foto.
 
+🔗 **Protótipo ao vivo:** [stoop-sand.vercel.app](https://stoop-sand.vercel.app/)
+
 - **Vender:** tiras uma foto e a **Boxie** (a agente de IA da Stoops) preenche o anúncio por ti.
 - **Preço:** a sugestão vem de anúncios reais e semelhantes no eBay e na OLX, nunca de um palpite.
 - **Comprar:** encontras a falar, fazes uma oferta e combinas o dia da recolha na conversa.
@@ -15,8 +17,6 @@ A ideia: vender um móvel devia ser tão fácil como tirar uma foto.
 </p>
 
 > As imagens deste README são ecrãs reais da app.
-
-**No ar:** [stoop-sand.vercel.app](https://stoop-sand.vercel.app)
 
 ---
 
