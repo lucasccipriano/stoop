@@ -5519,3 +5519,24 @@ Verified with the real find code + the real map: a sofa
 row stored as "Armchairs" matched nothing for sofa /
 armchair / sofá before, and is an exact match for all
 three after normalization.
+
+## 2026-12-14 — Bottom nav label centering (Lucas)
+
+Lucas asked to centre the "Sell an item" label and to
+confirm the menu follows Apple's tab bar component.
+Audit against DS 3.0 / iOS 26 HIG: the bar is correct —
+floating glass capsule (inset 16, h64, radius 32), five
+equal-flex labelled tabs, icon 24 over Caption 2 label,
+selected = solid terracotta/050 capsule pill, Sell as a
+normal tab. The defect was in the label span: no
+text-center and no full width, so a label wider than its
+fit-content box wrapped left-aligned — visible in PT
+("Vender um / artigo" hugging the left of the slot) and
+the reason the centre label read as off-centre.
+Fix (BottomNav): w-full + text-center + leading-tight
+on the Sell label span only — Lucas narrowed the scope
+the same evening ("deixa so o sell"); the other tabs
+keep the original fit-content label. Verified by geometry
+measurements (label centre == tab centre in EN and PT,
+at 390 and 375) and screenshots: PT now wraps centred
+under the plus icon; EN unchanged.

@@ -83,6 +83,12 @@ export default function BottomNav() {
     }`;
   const tabLabel = (active: boolean) =>
     `text-caption-2 ${active ? "font-semibold" : ""}`;
+  // Sell only (Lucas, 2026-12-14): the centre label is the
+  // longest and wrapped left-aligned in PT ("Vender um
+  // artigo"); its span spans the tab and centres, so the
+  // wrap centres under the plus icon. Other tabs keep the
+  // original fit-content label.
+  const sellLabel = "w-full text-center text-caption-2 leading-tight";
 
   return (
     <nav
@@ -116,7 +122,7 @@ export default function BottomNav() {
           className={tabClass(false)}
         >
           <PlusIcon className="h-6 w-6" />
-          <span className={tabLabel(false)}>{t("nav.sell")}</span>
+          <span className={sellLabel}>{t("nav.sell")}</span>
         </Link>
 
         <Link
