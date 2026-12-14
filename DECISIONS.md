@@ -5540,3 +5540,11 @@ keep the original fit-content label. Verified by geometry
 measurements (label centre == tab centre in EN and PT,
 at 390 and 375) and screenshots: PT now wraps centred
 under the plus icon; EN unchanged.
+Follow-on (same evening): Lucas clarified the centre
+label itself should be one word — nav.sell is now
+"Sell" / "Vender" (i18n.ts; the key is used only by
+BottomNav). sell.title ("Sell an item" / "Vender um
+artigo", the sell flow's top bar) is a different key
+and stays as it was. With the one-word label the tab
+reads Home / Picks / Sell / Chats / You, all centred;
+the sellLabel centring classes stay in place.
