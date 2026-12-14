@@ -391,3 +391,11 @@ button {
     backdrop-filter: none;
   }
 }
+
+/* Sem barra de rolagem visível (o app é mobile; também roda embutido no portfólio do Lucas). A rolagem continua funcionando. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
