@@ -5560,7 +5560,8 @@ with Home's own pb-24 (96), over the capsule's 80px
 (96 = 80 + 16) and Home's container pb-24 removed, so
 the end-of-content gap over the capsule is exactly
 16px (other menu pages inherit the same 16 from the
-layout padding). BottomNav: the five label spans are
+layout padding). Lucas then set it to 24 the same
+night: layout main is now pb-[104px] (80 + 24). BottomNav: the five label spans are
 gone — icon-only tabs; aria-labels stay on the links.
 The nav.sell centring classes went with the labels.
 Localhost test only for now; not pushed.
