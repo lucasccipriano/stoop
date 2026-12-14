@@ -8,6 +8,7 @@ import { applyPhotoAnalysis } from "@/lib/photo-analysis";
 import { suggestPrice } from "@/lib/boxie-price";
 import {
   saveUserListing,
+  swapListingPhotosToRemote,
   upsertUserListing,
   useMyListings,
 } from "@/lib/user-listings";
@@ -17,6 +18,7 @@ import {
   updateListingInSupabase,
 } from "@/lib/listings-db";
 import { resolvePlaceName } from "@/lib/reverse-geocode";
+import { newId } from "@/lib/id";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowLeftIcon } from "@/components/icons";
 import { useLanguage } from "@/context/LanguageContext";
@@ -308,7 +310,7 @@ function SellFlow() {
     }
     // One id for both copies, so the catalogue merge dedupes them.
     const listing: Listing = {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: draft.title,
       priceCents: draft.price * 100,
       minPriceCents: draft.lowest * 100,
@@ -377,6 +379,11 @@ function SellFlow() {
         longitude: profile?.longitude ?? null,
         sellerName,
         sellerSince: sellerSinceYear,
+      }).then((urls) => {
+        // Photos are hosted now — the local copy drops its
+        // data URLs for the URLs (localStorage quota,
+        // Lucas, 2026-12-12).
+        if (urls) swapListingPhotosToRemote(user.id, listing.id, urls);
       });
     }
   }
@@ -448,6 +455,8 @@ function SellFlow() {
         longitude: editLng,
         sellerName,
         sellerSince: sellerSinceYear,
+      }).then((urls) => {
+        if (urls) swapListingPhotosToRemote(user.id, updated.id, urls);
       });
     }
   }
@@ -512,7 +521,7 @@ function SellFlow() {
           {/* Top bar — sticky, so it stays on screen while the
               seller scrolls (Lucas, 2026-12-10). The top-left is
               a back arrow to the Boxie chat's main screen. */}
-          <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+          <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
             <button
               type="button"
               onClick={() => router.push("/boxie")}
@@ -521,7 +530,7 @@ function SellFlow() {
             >
               <ArrowLeftIcon className="h-5 w-5" />
             </button>
-            <p className="flex-1 text-center text-[15px] font-semibold leading-5 text-ink">
+            <p className="flex-1 text-center text-headline font-semibold text-ink">
               {t("sell.title")}
             </p>
             <span className="w-11 shrink-0" aria-hidden="true" />
@@ -587,7 +596,7 @@ function SellFlow() {
           </div>
 
           <div className="mt-12 flex flex-col items-center gap-2 px-6 text-center">
-            <h1 className="text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+            <h1 className="text-title-1 font-semibold text-ink">
               {t("sell.analyzing")}
             </h1>
             <p className="text-sm leading-5 text-ink-secondary">

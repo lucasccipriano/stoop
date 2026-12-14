@@ -325,9 +325,9 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
                 />
               ))}
             </div>
-            {/* Top bar — solid white like the preview (the gradient
-                scrim is gone). */}
-            <div className="absolute inset-x-0 top-0 bg-white">
+            {/* Top bar — Liquid Glass Regular, no edge stroke
+                (DS NavigationBar), over the hero photo. */}
+            <div className="glass-regular absolute inset-x-0 top-0">
               <div className="flex items-center gap-2 px-3 py-1.5">
                 <button
                   type="button"
@@ -338,10 +338,10 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
                   <ArrowLeftIcon className="h-5 w-5" />
                 </button>
                 <div className="flex min-w-0 flex-1 flex-col items-center">
-                  <p className="w-full truncate text-center text-[15px] font-semibold leading-5 text-ink">
+                  <p className="w-full truncate text-center text-headline font-semibold text-ink">
                     {shortTitle}
                   </p>
-                  <p className="text-xs leading-4 text-ink">{listing.status}</p>
+                  <p className="text-subheadline text-ink-tertiary">{listing.status}</p>
                 </div>
                 <span className="w-11 shrink-0" aria-hidden="true" />
               </div>
@@ -377,11 +377,11 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
             className="relative z-10 -mt-[67px] flex flex-col gap-3 rounded-t-[28px] bg-white px-5 py-6 md:mt-0 md:rounded-3xl"
           >
             <div className="flex flex-col gap-3 border-b border-line pb-3">
-              <h1 className="text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink">
+              <h1 className="text-title-2 font-semibold text-ink">
                 {listing.title}
               </h1>
               <p className="flex items-baseline gap-2">
-                <span className="text-2xl font-medium leading-[30px] text-ink">
+                <span className="text-title-2 font-semibold text-ink">
                   {formatPrice(listing.priceCents)}
                 </span>
                 {/* "Open to offers" only when the seller let Boxie
@@ -399,7 +399,7 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
             </div>
 
             <div className="flex flex-col gap-1.5 border-b border-line pb-3">
-              <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <p className="text-headline font-semibold text-ink">
                 {t("preview.seller")}
               </p>
               <p className="text-sm leading-5 text-ink">
@@ -408,7 +408,7 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
             </div>
 
             <div className="flex flex-col gap-1.5 pb-1">
-              <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <p className="text-headline font-semibold text-ink">
                 {t("detail.details")}
               </p>
               <dl>
@@ -431,7 +431,7 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
                 the map, or a guest publish without location). */}
             {listing.latitude != null && listing.longitude != null && (
               <div className="flex flex-col gap-1.5 pb-1">
-                <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+                <p className="text-headline font-semibold text-ink">
                   {t("detail.pickupMap")}
                 </p>
                 <div className="relative z-0">
@@ -499,7 +499,7 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
                 type="button"
                 onClick={openOffer}
                 disabled={!canMessage}
-                className="flex h-14 flex-1 items-center justify-center rounded-full border border-line px-6 text-base font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                className="glass-regular flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {t("detail.makeOffer")}
               </button>
@@ -508,7 +508,7 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
               type="button"
               onClick={goToChat}
               disabled={!canMessage}
-              className="flex h-14 flex-1 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t("detail.askSeller")}
             </button>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import { AuthProvider } from "@/context/AuthContext";
@@ -7,15 +6,10 @@ import { FavoritesProvider } from "@/context/FavoritesContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 /**
- * Font resolved from the Figma UI file (QsaunIDhEukS4Ac8ru8dp6): DM Sans,
- * not Inter as the Design System brief said (see DECISIONS.md).
+ * Typeface: SF Pro via the system stack (DS 3.0, Apple HIG) — see
+ * --font-sans in globals.css. SF Pro is not licensed for web
+ * embedding; the stack renders real SF on Apple devices.
  */
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
 export const metadata: Metadata = {
   title: {
     default: "Stoop. — Good finds, near you.",
@@ -23,7 +17,7 @@ export const metadata: Metadata = {
   },
   description:
     "Stoop is the second-hand furniture marketplace in Lisbon. Sell, find or give away furniture by chatting with Boxie.",
-  metadataBase: new URL("http://localhost:3002"),
+  metadataBase: new URL("https://stoop-sand.vercel.app"),
   openGraph: {
     siteName: "Stoop.",
     type: "website",
@@ -37,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} h-full antialiased`}>
+    <html lang="en" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-page text-ink">
         <LanguageProvider>
           <AuthProvider>

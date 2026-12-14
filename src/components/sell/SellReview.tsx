@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeftIcon, BoxieMark, TagIcon, XIcon } from "@/components/icons";
+import { ArrowLeftIcon, BoxieMark, TagIcon } from "@/components/icons";
 import ActionTray from "@/components/sell/ActionTray";
 import TypingMessage from "@/components/chat/TypingMessage";
 import { COMPARABLE_SALES } from "@/data/comps";
@@ -42,6 +42,21 @@ function parseAmount(raw: string): number {
   const digits = raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
   return digits === "" ? 0 : Number(digits);
 }
+
+/**
+ * DS 3.0 TextField: 56 high, white, radius 12, 1px separator
+ * border, label inside at the top (Footnote, tertiary, 15px
+ * inset), value Body below it — same pattern as AuthField.
+ * The description is multiline, which the DS does not draw:
+ * same box and label, height from its rows instead of 56.
+ */
+const fieldBox =
+  "flex h-14 flex-col justify-center rounded-[12px] border border-line bg-white px-[15px] focus-within:border-accent";
+const fieldBoxMulti =
+  "flex flex-col rounded-[12px] border border-line bg-white px-[15px] py-2 focus-within:border-accent";
+const fieldLabel = "text-footnote leading-[18px] text-ink-tertiary";
+const fieldInput =
+  "sell-field w-full min-w-0 bg-transparent text-body text-ink outline-none placeholder:text-ink-tertiary";
 
 /**
  * Review in 5 steps (9a Suggested detailed 87:12668, 10a Editing fields
@@ -94,14 +109,14 @@ function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-        checked ? "bg-[#3F7A4E]" : "bg-line"
+      className={`relative h-9 w-[60px] shrink-0 rounded-full transition-colors ${
+        checked ? "bg-success" : "bg-fill"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${
-          checked ? "left-[22px]" : "left-0.5"
+        className={`absolute top-0.5 h-8 w-8 rounded-full bg-white shadow transition-all ${
+          checked ? "left-[26px]" : "left-0.5"
         }`}
       />
     </button>
@@ -129,10 +144,10 @@ function Chip({
       aria-label={label}
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex items-center justify-center rounded-full border px-4 text-[13px] leading-[18px] ${
+      className={`flex h-9 items-center justify-center rounded-full px-4 text-subheadline ${
         selected
-          ? "h-8 border-ink bg-ink font-medium text-white hover:bg-ink/90"
-          : "h-9 border-line bg-white font-normal text-ink hover:border-ink hover:bg-surface"
+          ? "glass-tinted glass-chip font-semibold text-accent"
+          : "bg-fill font-normal text-ink transition-colors hover:bg-line"
       }`}
     >
       {children}
@@ -140,12 +155,9 @@ function Chip({
   );
 }
 
-/** Step 5 shortcut chips, exactly as Figma draws them in 15a
-    ("Suggestions"): unselected is surface with regular ink
-    text and no edge; selected is peach with a terracotta edge
-    and medium ink text. Both 36px with 12px side padding.
-    A different selected state from the shared Chip (ink),
-    which matches the urgency chips in 14a/15a. */
+/** Step 5 shortcut chips: DS Chip pattern like the shared
+    Chip — 36 pill, selected tinted glass + tint label
+    (Lucas's readability fix), unselected fill. */
 function SuggestionChip({
   selected,
   onClick,
@@ -160,10 +172,10 @@ function SuggestionChip({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex h-9 items-center justify-center rounded-full px-3 text-[13px] leading-[18px] ${
+      className={`flex h-9 items-center justify-center rounded-full px-3 text-subheadline ${
         selected
-          ? "border border-accent bg-tile-peach font-medium text-ink"
-          : "bg-surface font-normal text-ink"
+          ? "glass-tinted glass-chip font-semibold text-accent"
+          : "bg-fill font-normal text-ink transition-colors hover:bg-line"
       }`}
     >
       {children}
@@ -171,7 +183,11 @@ function SuggestionChip({
   );
 }
 
-/** Time slot chip (15a): 2 per row, flex-1, 44px; selected ink/white. */
+/**
+ * Time slot chip: DS Chip pattern — 36 high pill, 2 per row
+ * (flex-1); selected tinted glass + tint label (Lucas's
+ * readability fix, not white), unselected fill.
+ */
 function TimeChip({
   selected,
   onClick,
@@ -186,10 +202,10 @@ function TimeChip({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex h-11 min-w-0 flex-1 items-center justify-center rounded-full border px-4 text-[15px] leading-[22px] ${
+      className={`flex h-9 min-w-0 flex-1 items-center justify-center rounded-full px-4 text-subheadline ${
         selected
-          ? "border-ink bg-ink font-medium text-white hover:bg-ink/90"
-          : "border-line bg-white font-normal text-ink hover:border-ink hover:bg-surface"
+          ? "glass-tinted glass-chip font-semibold text-accent"
+          : "bg-fill font-normal text-ink transition-colors hover:bg-line"
       }`}
     >
       {children}
@@ -337,7 +353,7 @@ function PriceRange({
     <div className="flex items-center gap-4 rounded-[20px] bg-surface px-4 py-3">
       <div className="shrink-0">
         <p className="text-xs leading-4 text-ink-secondary">{t("review.priceRange")}</p>
-        <p className="text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink">
+        <p className="text-title-2 font-semibold text-ink">
           {sellPrice(price)}
         </p>
       </div>
@@ -411,7 +427,7 @@ function FixedFooter({
         <button
           type="button"
           onClick={onSecondary}
-          className="flex h-14 flex-1 items-center justify-center rounded-full border border-line px-6 text-base font-semibold text-ink hover:bg-surface"
+          className="glass-regular flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-ink"
         >
           {secondary}
         </button>
@@ -419,7 +435,7 @@ function FixedFooter({
           type="button"
           onClick={onPrimary}
           disabled={primaryDisabled}
-          className="flex h-14 flex-1 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
+          className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-white disabled:opacity-40"
         >
           {primary}
         </button>
@@ -756,7 +772,7 @@ export default function SellReview({
           trailing is invisible; advancing is the footer Continue.
           Sticky, so it stays on screen while the seller scrolls
           (Lucas, 2026-12-10). */}
-      <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+      <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
         <button
           type="button"
           onClick={back}
@@ -766,10 +782,10 @@ export default function SellReview({
           <ArrowLeftIcon className="h-5 w-5" />
         </button>
         <div className="flex-1 text-center">
-          <p className="text-[15px] font-semibold leading-5 text-ink">
+          <p className="text-headline font-semibold text-ink">
             {stepTitles[step - 1]}
           </p>
-          <p className="text-[11px] font-semibold uppercase leading-4 tracking-[1px] text-ink-secondary">
+          <p className="text-subheadline text-ink-tertiary">
             {t("review.stepOf", { n: step })}
           </p>
         </div>
@@ -861,25 +877,25 @@ export default function SellReview({
         (editing ? (
           <>
           <div className="fade-in mt-6 flex flex-col gap-5 pb-32">
-            <h2 className="text-xl font-medium leading-6 text-ink">
+            <h2 className="text-title-3 font-semibold text-ink">
               {t("review.editDetails")}
             </h2>
-            <p className="text-sm leading-5 text-ink-secondary">
+            <p className="text-subheadline text-ink-secondary">
               {t("review.editSub")}
             </p>
-            <div>
-              <label htmlFor="edit-title" className="text-sm font-semibold">
+            <div className={fieldBox}>
+              <label htmlFor="edit-title" className={fieldLabel}>
                 {t("review.title")}
               </label>
               <input
                 id="edit-title"
                 value={edit.title}
                 onChange={(e) => setEdit({ ...edit, title: e.target.value })}
-                className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                className={fieldInput}
               />
             </div>
-            <div>
-              <label htmlFor="edit-desc" className="text-sm font-semibold">
+            <div className={fieldBoxMulti}>
+              <label htmlFor="edit-desc" className={fieldLabel}>
                 {t("review.description")}
               </label>
               <textarea
@@ -889,15 +905,15 @@ export default function SellReview({
                 onChange={(e) =>
                   setEdit({ ...edit, description: e.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                className={fieldInput}
               />
             </div>
             {/* Brand (Lucas, 2026-12-10): the form had no brand
                 field, even though the draft carries one and the
                 analysis detects it when a logo is visible. Not
                 in Figma 10a — deliberate addition. */}
-            <div>
-              <label htmlFor="edit-brand" className="text-sm font-semibold">
+            <div className={fieldBox}>
+              <label htmlFor="edit-brand" className={fieldLabel}>
                 {t("review.brand")}
               </label>
               <input
@@ -906,12 +922,12 @@ export default function SellReview({
                 onChange={(e) =>
                   setEdit({ ...edit, brand: e.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                className={fieldInput}
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="edit-cat" className="text-sm font-semibold">
+              <div className={fieldBox}>
+                <label htmlFor="edit-cat" className={fieldLabel}>
                   {t("review.category")}
                 </label>
                 <select
@@ -920,7 +936,7 @@ export default function SellReview({
                   onChange={(e) =>
                     setEdit({ ...edit, category: e.target.value })
                   }
-                  className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                  className={fieldInput}
                 >
                   {SELL_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -929,10 +945,10 @@ export default function SellReview({
                   ))}
                 </select>
               </div>
-              <div>
+              <div className={fieldBox}>
                 <label
                   htmlFor="edit-material"
-                  className="text-sm font-semibold"
+                  className={fieldLabel}
                 >
                   {t("review.material")}
                 </label>
@@ -942,12 +958,12 @@ export default function SellReview({
                   onChange={(e) =>
                     setEdit({ ...edit, material: e.target.value })
                   }
-                  className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                  className={fieldInput}
                 />
               </div>
             </div>
             <fieldset>
-              <legend className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <legend className="text-headline font-semibold text-ink">
                 {t("review.condition")}
               </legend>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -963,7 +979,7 @@ export default function SellReview({
               </div>
             </fieldset>
             <fieldset>
-              <legend className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <legend className="text-headline font-semibold text-ink">
                 {t("review.size")}
               </legend>
               <div className="mt-2 grid grid-cols-3 gap-3">
@@ -974,10 +990,10 @@ export default function SellReview({
                     [t("review.depth"), "depthCm"],
                   ] as const
                 ).map(([label, key]) => (
-                  <div key={key}>
+                  <div key={key} className={fieldBox}>
                     <label
                       htmlFor={`edit-${key}`}
-                      className="text-sm font-semibold"
+                      className={fieldLabel}
                     >
                       {label}
                     </label>
@@ -993,7 +1009,7 @@ export default function SellReview({
                         e.target.value = String(n);
                         setEdit({ ...edit, [key]: n });
                       }}
-                      className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                      className={fieldInput}
                     />
                   </div>
                 ))}
@@ -1221,7 +1237,7 @@ export default function SellReview({
         <>
         <div className="fade-in mt-6 flex flex-col gap-6 pb-32">
           <fieldset>
-            <legend className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+            <legend className="text-headline font-semibold text-ink">
               {t("review.condition")}
             </legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -1238,7 +1254,7 @@ export default function SellReview({
           </fieldset>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+            <p className="text-headline font-semibold text-ink">
               {t("review.quickCheck")}
             </p>
             <ul className="mt-2 flex flex-col gap-1">
@@ -1287,20 +1303,20 @@ export default function SellReview({
         <div className="fade-in mt-6 flex flex-col gap-4 pb-32">
           <div className="flex items-start justify-between border-b border-line pb-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <p className="text-headline font-semibold text-ink">
                 {t("review.original")}
               </p>
               <button
                 type="button"
                 onClick={() => openPriceSheet("price")}
                 aria-label={t("review.editPrice")}
-                className="mt-1 block text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink hover:underline"
+                className="mt-1 block text-title-2 font-semibold text-ink hover:underline"
               >
                 {sellPrice(draft.price)}
               </button>
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <p className="text-headline font-semibold text-ink">
                 {t("review.lowest")}
               </p>
               {/* The lowest is only editable while Boxie handles
@@ -1312,7 +1328,7 @@ export default function SellReview({
                 disabled={!draft.handleOffers}
                 onClick={() => openPriceSheet("lowest")}
                 aria-label={t("review.editPrice")}
-                className={`mt-1 block text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink ${
+                className={`mt-1 block text-title-2 font-semibold text-ink ${
                   draft.handleOffers
                     ? "hover:underline"
                     : "cursor-not-allowed opacity-40"
@@ -1324,7 +1340,7 @@ export default function SellReview({
             <button
               type="button"
               onClick={() => openPriceSheet("price")}
-              className="flex h-12 items-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink hover:bg-surface"
+              className="glass-regular flex h-[50px] items-center rounded-full px-5 text-body font-semibold text-ink"
             >
               {t("review.editPrice")}
             </button>
@@ -1402,31 +1418,25 @@ export default function SellReview({
               role="dialog"
               aria-modal="true"
               aria-label={t("review.editPrice")}
-              className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40"
+              className="fixed inset-0 z-50 flex items-end justify-center bg-black/35"
               onClick={() => setPriceSheet(false)}
             >
               <div
-                className="w-full max-w-[560px] rounded-t-[28px] bg-white p-5 pb-8"
+                className="glass-regular w-full max-w-[560px] rounded-t-[28px] px-4 pb-8 pt-2"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-medium leading-6 text-ink">
-                    {t("review.editPrice")}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setPriceSheet(false)}
-                    aria-label={t("review.closeSheet")}
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink hover:bg-line-subtle"
-                  >
-                    <XIcon className="h-5 w-5" />
-                  </button>
-                </div>
+                <div
+                  aria-hidden="true"
+                  className="mx-auto h-[5px] w-9 rounded-full bg-line"
+                />
+                <h2 className="mt-4 text-title-3 font-semibold text-ink">
+                  {t("review.editPrice")}
+                </h2>
                 <div className="mt-5 grid grid-cols-2 gap-3">
-                  <div>
+                  <div className={fieldBox}>
                     <label
                       htmlFor="sheet-price"
-                      className="text-sm font-semibold"
+                      className={fieldLabel}
                     >
                       {t("review.originalLabel")}
                     </label>
@@ -1443,16 +1453,20 @@ export default function SellReview({
                         e.target.value = String(n);
                         setSheetPrice(n);
                       }}
-                      className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                      className={fieldInput}
                     />
                   </div>
                   {/* The lowest is only editable while Boxie
                       handles offers (Lucas, 2026-12-11) — the
                       field is disabled with the toggle off. */}
-                  <div className={!draft.handleOffers ? "opacity-40" : undefined}>
+                  <div
+                    className={`${fieldBox} ${
+                      !draft.handleOffers ? "opacity-40" : ""
+                    }`}
+                  >
                     <label
                       htmlFor="sheet-lowest"
-                      className="text-sm font-semibold"
+                      className={fieldLabel}
                     >
                       {t("review.lowestLabel")}
                     </label>
@@ -1470,7 +1484,7 @@ export default function SellReview({
                         e.target.value = String(n);
                         setSheetLowest(n);
                       }}
-                      className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink sell-field focus:border-accent"
+                      className={fieldInput}
                     />
                   </div>
                 </div>
@@ -1501,7 +1515,7 @@ export default function SellReview({
                     });
                     setPriceSheet(false);
                   }}
-                  className="mt-5 flex h-14 w-full items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
+                  className="bg-ink transition-colors hover:bg-ink/90 mt-5 flex h-[50px] w-full items-center justify-center rounded-full px-5 text-body font-semibold text-white disabled:opacity-40"
                 >
                   {t("review.sheetNext")}
                 </button>
@@ -1518,7 +1532,7 @@ export default function SellReview({
           {/* Chat-set pickup: date + time typed — the options
               are redundant, so they hide (see hidePickupChips). */}
           <fieldset className={hidePickupChips ? "hidden" : undefined}>
-            <legend className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+            <legend className="text-headline font-semibold text-ink">
               {t("review.urgency")}
             </legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -1555,7 +1569,7 @@ export default function SellReview({
           </fieldset>
 
           <fieldset className={hidePickupChips ? "hidden" : undefined}>
-            <legend className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+            <legend className="text-headline font-semibold text-ink">
               {t("review.around")}
             </legend>
             {pickupDays.length > 0 ? (
@@ -1631,7 +1645,7 @@ export default function SellReview({
               key={d.key}
               className={hidePickupChips ? "hidden" : undefined}
             >
-              <legend className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <legend className="text-headline font-semibold text-ink">
                 {weekdayLabel(d.weekday, lang)} {d.label.split(" ")[1]}
               </legend>
               <div className="mt-2 flex flex-col gap-2">

@@ -317,7 +317,7 @@ export default function ConversaPage({
               {group.map((g, gi) => (
                 <p
                   key={gi}
-                  className={`max-w-[280px] rounded-[20px] bg-tile-peach px-4 py-2 text-sm leading-5 text-ink ${
+                  className={`max-w-[280px] rounded-[18px] bg-fill px-3 py-3 text-subheadline text-ink ${
                     gi > 0 ? "rounded-tl-[4px]" : ""
                   }`}
                 >
@@ -333,7 +333,7 @@ export default function ConversaPage({
         out.push(
           <p
             key={i}
-            className={`ml-auto max-w-[280px] rounded-[20px] rounded-br-[4px] bg-surface px-4 py-2 text-sm leading-5 text-ink ${
+            className={`ml-auto max-w-[280px] rounded-[18px] bg-accent px-3 py-3 text-subheadline text-white ${
               isOld ? "opacity-35" : ""
             }`}
           >
@@ -351,14 +351,17 @@ export default function ConversaPage({
           <span className="flex h-7 w-7 shrink-0 items-center justify-center">
             <BoxieMark size={15} />
           </span>
+          {/* Boxie's replies are NOT speech bubbles (Lucas,
+              2026-12-12): bare text beside the mark, like in
+              the real thread — only the two people get bubbles. */}
           {isOld ? (
-            <p className="max-w-[280px] whitespace-pre-line text-sm leading-5 text-ink">
+            <p className="max-w-[280px] whitespace-pre-line text-subheadline text-ink">
               {m.text}
             </p>
           ) : (
             <TypingMessage
               text={m.text}
-              className="max-w-[280px] whitespace-pre-line text-sm leading-5 text-ink"
+              className="max-w-[280px] whitespace-pre-line text-subheadline text-ink"
             />
           )}
         </div>,
@@ -372,7 +375,7 @@ export default function ConversaPage({
     <div className="mx-auto flex w-full max-w-[560px] flex-col px-4">
       {/* Top bar (2d) — sticky, so it stays on screen while the
           seller scrolls (Lucas, 2026-12-10). */}
-      <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+      <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
         <Link
           href="/mensagens"
           aria-label={t("convo.back")}
@@ -393,10 +396,10 @@ export default function ConversaPage({
           />
         </span>
         <span className="flex-1">
-          <span className="block text-[15px] font-semibold leading-5 text-ink">
+          <span className="block text-headline font-semibold text-ink">
             João Pedro
           </span>
-          <span className="block text-xs leading-4 text-ink">{t("convo.online")}</span>
+          <span className="block text-subheadline text-ink-secondary">{t("convo.online")}</span>
         </span>
         <button
           type="button"
@@ -410,7 +413,7 @@ export default function ConversaPage({
       {/* Item card (2d) — hidden now that the demo item is gone */}
       {listing && (
         <div
-          className={`mt-4 rounded-[28px] border border-line-focus px-4 py-3 transition-opacity ${faded ? "opacity-35" : ""}`}
+          className={`mt-4 rounded-2xl bg-surface px-4 py-3 transition-opacity ${faded ? "opacity-35" : ""}`}
         >
           <div className="flex items-center gap-3">
             <Image
@@ -418,13 +421,13 @@ export default function ConversaPage({
               alt=""
               width={128}
               height={128}
-              className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+              className="h-16 w-16 shrink-0 rounded-[12px] object-cover"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm leading-[22px] tracking-[-0.28px] text-ink">
+              <p className="truncate text-subheadline font-semibold text-ink">
                 {listing.title}
               </p>
-              <p className="mt-1 text-sm leading-5 text-ink-secondary">
+              <p className="mt-1 text-subheadline text-ink-secondary">
                 {formatPrice(listing.priceCents)} ·{" "}
                 {statusForPickup(pickup, listing.status)}
               </p>
@@ -434,14 +437,14 @@ export default function ConversaPage({
             <button
               type="button"
               onClick={() => askPickup()}
-              className="flex-1 rounded-full bg-surface px-4 py-2 text-sm font-semibold tracking-[-0.28px] text-ink hover:bg-line-subtle"
+              className="glass-regular flex h-[50px] flex-1 items-center justify-center rounded-full px-4 text-subheadline font-semibold text-ink"
             >
               {t("convo.makeOffer")}
             </button>
             <button
               type="button"
               onClick={() => askPickup()}
-              className="flex-1 rounded-full bg-ink px-4 py-2 text-sm font-semibold tracking-[-0.28px] text-white hover:bg-ink/90"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-4 text-subheadline font-semibold text-white"
             >
               {t("convo.reserve")}
             </button>
@@ -487,9 +490,9 @@ export default function ConversaPage({
                       className={
                         active
                           ? stage >= 2
-                            ? "h-8 rounded-full border border-accent bg-tile-peach px-3 text-[13px] font-medium text-ink"
-                            : "h-8 rounded-full bg-ink px-3 text-[13px] font-medium text-white hover:bg-ink/90"
-                          : "h-9 rounded-full border border-line bg-transparent px-3 text-[13px] text-ink hover:border-ink hover:bg-surface"
+                            ? "h-9 rounded-full bg-accent-soft px-4 text-subheadline font-semibold text-accent"
+                            : "h-9 rounded-full bg-accent px-4 text-subheadline font-semibold text-white transition-colors hover:bg-accent-pressed"
+                          : "h-9 rounded-full bg-fill px-4 text-subheadline text-ink transition-colors hover:bg-line"
                       }
                     >
                       {slot}
@@ -505,8 +508,8 @@ export default function ConversaPage({
                 disabled={selected.length === 0}
                 className={
                   selected.length === 0
-                    ? "h-12 w-full rounded-full bg-line-subtle text-sm font-semibold text-ink-disabled"
-                    : "h-12 w-full rounded-full bg-tile-olive text-sm font-semibold text-white"
+                    ? "h-[50px] w-full rounded-full bg-fill text-body font-semibold text-ink-tertiary"
+                    : "bg-ink transition-colors hover:bg-ink/90 h-[50px] w-full rounded-full text-body font-semibold text-white"
                 }
               >
                 {t("convo.confirm")}
@@ -517,8 +520,8 @@ export default function ConversaPage({
         {/* Phase 3 — post-pickup: confirm it happened, or reschedule. */}
         {stage === 3 && pickup.confirmedSlot && (
           <>
-            <div className="rounded-[20px] bg-surface px-4 py-3">
-              <p className="text-[13px] font-semibold leading-[18px] text-ink">
+            <div className="rounded-2xl bg-surface px-4 py-3">
+              <p className="text-subheadline font-semibold text-ink">
                 {t("convo.reminderTitle", { slot: pickup.confirmedSlot })}
               </p>
               <p className="mt-1 text-sm leading-5 text-ink-secondary">
@@ -529,14 +532,14 @@ export default function ConversaPage({
               <button
                 type="button"
                 onClick={completePickup}
-                className="h-12 flex-1 rounded-full bg-ink px-4 text-sm font-semibold text-white hover:bg-ink/90"
+                className="bg-ink transition-colors hover:bg-ink/90 h-[50px] flex-1 rounded-full px-4 text-body font-semibold text-white"
               >
                 {t("convo.pickupDone")}
               </button>
               <button
                 type="button"
                 onClick={reschedulePickup}
-                className="h-12 flex-1 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-surface"
+                className="glass-regular h-[50px] flex-1 rounded-full px-4 text-body font-semibold text-ink"
               >
                 {t("convo.cameUp")}
               </button>

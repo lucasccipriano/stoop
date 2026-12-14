@@ -135,6 +135,7 @@ export default function SellPhotos({
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [cameraStarting, setCameraStarting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const cameraFileRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -173,8 +174,24 @@ export default function SellPhotos({
       }
     } catch {
       setCameraError(t("photos.noCamera"));
+      stopCamera();
+      cameraFileRef.current?.click();
     } finally {
       setCameraStarting(false);
+    }
+  }
+
+  /** The tray's camera button, under the same rule as the
+   * attach card: the in-app camera where it can exist
+   * (secure contexts), the phone's own camera — the capture
+   * input inside the card — everywhere else (Lucas,
+   * 2026-12-12: over the LAN/hotspot address the in-app
+   * camera cannot open at all). */
+  function handleTakePhoto() {
+    if (typeof navigator.mediaDevices?.getUserMedia === "function") {
+      void openCamera();
+    } else {
+      cameraFileRef.current?.click();
     }
   }
 
@@ -239,7 +256,7 @@ export default function SellPhotos({
           screen while the seller scrolls (Lucas, 2026-12-10).
           The top-left is a back arrow to the Boxie chat's main
           screen (Lucas, 2026-12-11) — never the close to Home. */}
-      <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+      <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
         {onBack ? (
           <button
             type="button"
@@ -258,7 +275,7 @@ export default function SellPhotos({
             <XIcon className="h-5 w-5" />
           </Link>
         )}
-        <p className="flex-1 text-center text-[15px] font-semibold leading-5 text-ink">
+        <p className="flex-1 text-center text-headline font-semibold text-ink">
           {t("sell.title")}
         </p>
         <span className="w-11 shrink-0" aria-hidden="true" />
@@ -373,7 +390,7 @@ export default function SellPhotos({
           role="alert"
           className="mt-4 rounded-3xl border border-line bg-white p-4 shadow-sm"
         >
-          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-red-800">
+          <p className="flex items-center gap-2 text-footnote font-medium text-destructive">
             <span
               aria-hidden="true"
               className="flex h-5 w-5 items-center justify-center rounded-full bg-red-800 text-[11px] text-white"
@@ -392,7 +409,7 @@ export default function SellPhotos({
             <button
               type="button"
               onClick={onFillManually}
-              className="mt-3 flex h-12 items-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink hover:bg-surface"
+              className="glass-regular mt-3 flex h-[50px] items-center rounded-full px-5 text-body font-semibold text-ink"
             >
               {t("photos.fillManually")}
             </button>
@@ -409,6 +426,7 @@ export default function SellPhotos({
           onPhotosChange={handlePhotosChange}
           onTakePhoto={openCamera}
           fileRef={fileRef}
+          cameraFileRef={cameraFileRef}
           maxPhotos={MAX_PHOTOS}
           className="mt-4"
         />
@@ -444,7 +462,7 @@ export default function SellPhotos({
         onContinue={advance}
         continueDisabled={photos.length < (isEdit ? 1 : 2)}
         onComposerSend={handleComposerSend}
-        onTakePhoto={openCamera}
+        onTakePhoto={handleTakePhoto}
         onAddFromGallery={() => fileRef.current?.click()}
       />
       )}
@@ -482,7 +500,7 @@ export default function SellPhotos({
                     stopCamera();
                     fileRef.current?.click();
                   }}
-                  className="flex h-12 items-center justify-center rounded-full bg-ink px-6 text-sm font-semibold text-white hover:bg-ink/90"
+                  className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
                 >
                   {t("photos.openGallery")}
                 </button>
@@ -528,7 +546,7 @@ export default function SellPhotos({
                 onContinue();
               }}
               disabled={photos.length < (isEdit ? 1 : 2)}
-              className="flex h-12 items-center justify-center rounded-full bg-ink px-6 text-sm font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white disabled:opacity-40"
             >
               {t("photos.next")}
             </button>

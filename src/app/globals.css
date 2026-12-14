@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Tokens from the Figma UI file (QsaunIDhEukS4Ac8ru8dp6), resolved by
- * get_variable_defs — NOT from the Design System brief, which diverges:
- * font is DM Sans (not Inter), page margin is 16 (not 20), gutter is 8
- * (not 12). The 8pt rule is therefore not applied to these Figma values;
- * see DECISIONS.md in the project root.
+ * Tokens from Design System 3.0 (Apple HIG), Figma file
+ * P0Rg7IvonK03rUkLGRcdUX — full variable list and mapping in
+ * ds3-mapping.md at the project root. Adopted on the `ui` branch
+ * (2026-12-12). Light mode only for now; DS 3.0's Dark values are
+ * in the mapping doc, not adopted yet. Kept from the previous
+ * palette because DS 3.0 has no equivalent: the tile palette,
+ * --color-info-bg, --color-success-bg, --color-tag-ai.
  */
 @theme {
-  --color-ink: #2a211b;
-  --color-ink-secondary: #6f6359;
-  --color-ink-tertiary: #8e8074;
-  --color-ink-disabled: #a89b8e;
+  --color-ink: #1c1b1a;
+  --color-ink-secondary: #484644;
+  --color-ink-tertiary: #797674;
+  --color-ink-disabled: #797674;
   --color-on-ink: #ffffff;
-  --color-accent: #c4552e;
-  --color-accent-soft: #f6e3dc;
+  --color-accent: #c8552f;
+  --color-accent-pressed: #b84a2b;
+  --color-accent-soft: #fbeee8;
+  --color-accent-100: #f7e3d9;
   --color-page: #ffffff;
-  --color-surface: #f6f3ef;
+  --color-surface: #f7f5f2;
+  --color-grouped: #f7f5f2;
   --color-raised: #ffffff;
-  --color-line-subtle: #ece6de;
-  --color-line: #e6ded3;
-  --color-line-focus: #e8e5e2;
+  --color-line-subtle: #c7c3c0;
+  --color-line: #c7c3c0;
+  --color-line-focus: #c7c3c0;
+  --color-warning: #ff9500;
+  --color-destructive: #ff3b30;
+  --color-link: #007aff;
+  /* warmgray/100 — the DS fill for gray buttons, unselected
+     chips, other-side bubbles, the search field and the
+     segmented track. */
+  --color-fill: #edeae7;
+  /* Liquid Glass fills (DS 3.0 Glass collection, Light). */
+  --color-glass-regular: rgb(255 255 255 / 0.66);
+  --color-glass-clear: rgb(255 255 255 / 0.22);
+  --color-glass-prominent: rgb(200 85 47 / 0.92);
+  --color-glass-tinted: rgb(200 85 47 / 0.16);
+  --color-glass-edge: rgb(255 255 255 / 0.55);
+  --color-glass-dimming: rgb(0 0 0 / 0.35);
   --color-tile-sky: #bcd0e3;
   --color-tile-peach: #eed3bb;
   --color-tile-blush: #ebc6ba;
@@ -31,21 +50,72 @@
   --color-tile-apricot: #e2a35e;
   --color-tile-lime: #dde6b0;
   --color-tile-butter: #f1e3b6;
-  --color-success: #4f6b2e;
+  --color-success: #34c759;
   --color-tag-ai: #dde6b0;
   --color-info-bg: #e3ecf5;
   --color-success-bg: #e9efcb;
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  /* SF Pro (DS 3.0). Not licensed for web embedding — the system
+     stack renders real SF Pro on Apple devices and the platform
+     sans elsewhere. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Dynamic Type scale (DS 3.0 Typography variables). */
+  --text-large-title: 34px;
+  --text-large-title--line-height: 41px;
+  --text-large-title--letter-spacing: -0.4px;
+  --text-title-1: 28px;
+  --text-title-1--line-height: 34px;
+  --text-title-1--letter-spacing: -0.3px;
+  --text-title-2: 22px;
+  --text-title-2--line-height: 28px;
+  --text-title-2--letter-spacing: -0.2px;
+  --text-title-3: 20px;
+  --text-title-3--line-height: 25px;
+  --text-headline: 17px;
+  --text-headline--line-height: 22px;
+  --text-body: 17px;
+  --text-body--line-height: 22px;
+  --text-callout: 16px;
+  --text-callout--line-height: 21px;
+  --text-subheadline: 15px;
+  --text-subheadline--line-height: 20px;
+  --text-footnote: 13px;
+  --text-footnote--line-height: 18px;
+  --text-caption-1: 12px;
+  --text-caption-1--line-height: 16px;
+  --text-caption-2: 11px;
+  --text-caption-2--line-height: 13px;
+  --text-caption-2--letter-spacing: 0.1px;
+  /* Radius scale (DS 3.0 Spacing & Radius variables). */
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-20: 20px;
+  --radius-28: 28px;
+  --radius-44: 44px;
+  --radius-999: 999px;
+  /* Shadows (DS 3.0 effect styles). */
+  --shadow-small: 0 2px 8px rgb(0 0 0 / 0.08);
+  --shadow-medium: 0 4px 16px rgb(0 0 0 / 0.12);
+  --shadow-large: 0 12px 32px rgb(0 0 0 / 0.16);
+  /* Liquid Glass shadows (drop + inset specular highlight). */
+  --shadow-glass-regular:
+    0 8px 24px rgb(0 0 0 / 0.16), inset 0 1px 2px rgb(255 255 255 / 0.45);
+  --shadow-glass-clear:
+    0 6px 18px rgb(0 0 0 / 0.12), inset 0 1px 2px rgb(255 255 255 / 0.35);
+  --shadow-glass-prominent:
+    0 8px 20px rgb(0 0 0 / 0.22), inset 0 1px 2px rgb(255 255 255 / 0.3);
 }
 
-/* Legacy aliases used by the manual publish form (kept working). */
+/* Legacy aliases used by the manual publish form (kept working),
+   re-pointed to the DS 3.0 palette. */
 @theme {
-  --color-brand-700: #2a211b;
-  --color-brand-800: #201a17;
-  --color-brand-600: #4a3f36;
-  --color-brand-50: #f6f3ef;
-  --color-brand-100: #f4ede4;
-  --color-ink-muted: #6f6359;
+  --color-brand-700: #1c1b1a;
+  --color-brand-800: #1c1b1a;
+  --color-brand-600: #484644;
+  --color-brand-50: #f7f5f2;
+  --color-brand-100: #f7f5f2;
+  --color-ink-muted: #484644;
 }
 
 body {
@@ -229,4 +299,95 @@ button {
 }
 .boxie-dot:nth-child(3) {
   animation-delay: 0.4s;
+}
+
+/* Liquid Glass surfaces (DS 3.0, iOS 26): translucent fill +
+   backdrop blur + drop shadow with an inset specular highlight.
+   No saturate() term — the Figma spec doesn't have one. Glass
+   lives only on the navigation/control layer (foundations rule
+   1); content — cards, cells, bubbles — stays solid. */
+.glass-regular {
+  background: rgb(255 255 255 / 0.66);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 0.16),
+    inset 0 1px 2px rgb(255 255 255 / 0.45);
+}
+/* Sticky top-bar variant (Lucas, 2026-12-12: "remove esse
+   shadow" on the Boxie bar): .glass-bar keeps only the
+   inset specular highlight — a bar glued to the top edge
+   casts no drop shadow. Floating glass (TabBar capsule,
+   Composer, sheets, glass buttons) keeps the full Regular
+   shadow. This class must stay unlayered like the other
+   glass classes: Tailwind's layered shadow-none utility
+   would lose the cascade against them. */
+.glass-bar {
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 0.45);
+}
+.glass-clear {
+  background: rgb(255 255 255 / 0.22);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.12),
+    inset 0 1px 2px rgb(255 255 255 / 0.35);
+}
+.glass-prominent {
+  background: rgb(200 85 47 / 0.92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 8px 20px rgb(0 0 0 / 0.22),
+    inset 0 1px 2px rgb(255 255 255 / 0.3);
+}
+.glass-tinted {
+  background: rgb(200 85 47 / 0.16);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.12),
+    inset 0 1px 2px rgb(255 255 255 / 0.35);
+}
+/* Chip variant of the tinted glass (Lucas, 2026-12-12:
+   "remova os shadows dos chips"): selected chips keep the
+   tinted fill, blur and inset highlight but cast no drop
+   shadow. Applied alongside .glass-tinted on chip sites
+   only — the 50px tinted action buttons keep the full
+   shadow. Unlayered and after .glass-tinted, like
+   .glass-bar, so it wins the cascade. */
+.glass-chip {
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 0.35);
+}
+/* SegmentedControl track: the DS's one mixed pairing —
+   Regular fill with Glass/Clear effects (blur 16 + Clear
+   shadow), no edge stroke (ds3-glass-mapping.md §3/§5). */
+.glass-segmented {
+  background: rgb(255 255 255 / 0.66);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.12),
+    inset 0 1px 2px rgb(255 255 255 / 0.35);
+}
+/* Foundations rule 5: Reduce Transparency replaces glass with
+   solid, more opaque surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-regular,
+  .glass-clear,
+  .glass-segmented {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-prominent {
+    background: #c8552f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-tinted {
+    background: #fbeee8;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

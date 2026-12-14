@@ -20,7 +20,16 @@ export function writeStoredValue(key: string, value: string | null): void {
   if (value === null) {
     window.localStorage.removeItem(key);
   } else {
-    window.localStorage.setItem(key, value);
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (err) {
+      // QuotaExceededError (Lucas, 2026-12-12): the local
+      // listings store filled localStorage (photo data URLs)
+      // and publishing crashed on this line with an uncaught
+      // error. The in-memory cache stays authoritative for
+      // the session — degrade persistence, never throw.
+      console.warn(`[storage] could not persist "${key}":`, err);
+    }
   }
   cache.set(key, value);
   notify(key);

@@ -163,9 +163,9 @@ export default function SellPreview({
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col px-4">
         {/* Top bar — sticky, so it stays on screen while the
             seller scrolls (Lucas, 2026-12-10). */}
-        <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+        <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
           <span className="w-11 shrink-0" aria-hidden="true" />
-          <p className="flex-1 text-center text-[15px] font-semibold leading-5 text-ink">
+          <p className="flex-1 text-center text-headline font-semibold text-ink">
             {t("preview.live")}
           </p>
           <span className="w-11 shrink-0" aria-hidden="true" />
@@ -237,7 +237,7 @@ export default function SellPreview({
                   <p className="text-[13px] font-medium leading-[18px] text-ink">
                     {draft.title.split(",")[0]}
                   </p>
-                  <p className="text-[15px] font-semibold leading-5 text-ink">
+                  <p className="text-headline font-semibold text-ink">
                     {formatPrice(draft.price * 100)}
                   </p>
                 </div>
@@ -259,7 +259,7 @@ export default function SellPreview({
             {t("preview.liveTag")}
           </span>
           <div className="flex flex-col gap-2.5">
-            <h1 className="text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+            <h1 className="text-title-1 font-semibold text-ink">
               {isEdit ? t("preview.savedTitle") : t("preview.liveTitle")}
             </h1>
           </div>
@@ -293,13 +293,13 @@ export default function SellPreview({
           <div className="fade-in mt-auto flex gap-2 pb-7 pt-6">
             <Link
               href={`/anuncio/${publishedId}`}
-              className="flex h-14 flex-1 items-center justify-center rounded-full border border-line px-6 text-base font-semibold text-ink hover:bg-surface"
+              className="glass-regular flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-ink"
             >
               {t("preview.viewPost")}
             </Link>
             <Link
               href="/"
-              className="flex h-14 flex-1 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-white"
             >
               {t("preview.backHome")}
             </Link>
@@ -377,8 +377,9 @@ export default function SellPreview({
             />
           ))}
         </div>
-        {/* Top bar: solid white in Figma (no gradient scrim). */}
-        <div className="absolute inset-x-0 top-0 bg-white">
+        {/* Top bar: Liquid Glass Regular, no edge stroke
+            (DS NavigationBar), over the hero photo. */}
+        <div className="glass-regular absolute inset-x-0 top-0">
           <div className="flex items-center gap-2 px-3 py-1.5">
             <button
               type="button"
@@ -389,10 +390,10 @@ export default function SellPreview({
               <ArrowLeftIcon className="h-5 w-5" />
             </button>
             <div className="flex-1 text-center">
-              <p className="text-[15px] font-semibold leading-5 text-ink">
+              <p className="text-headline font-semibold text-ink">
                 {t("preview.title")}
               </p>
-              <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+              <p className="text-subheadline text-ink-tertiary">
                 {t("preview.titleSub")}
               </p>
             </div>
@@ -406,11 +407,11 @@ export default function SellPreview({
         className="fade-in relative z-10 -mt-[67px] flex flex-col gap-3 rounded-t-[28px] bg-white px-5 py-6"
       >
         <div className="flex flex-col gap-3 border-b border-line pb-3">
-          <h1 className="text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink">
+          <h1 className="text-title-2 font-semibold text-ink">
             {draft.title}
           </h1>
           <p className="flex items-baseline gap-3">
-            <span className="text-2xl font-medium leading-[30px] text-ink">
+            <span className="text-title-2 font-semibold text-ink">
               {formatPrice(draft.price * 100)}
             </span>
             {/* "Open to offers" only when the seller let Boxie
@@ -426,14 +427,14 @@ export default function SellPreview({
         </div>
 
         <div className="flex flex-col gap-1.5 border-b border-line pb-3">
-          <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+          <p className="text-headline font-semibold text-ink">
             {t("preview.seller")}
           </p>
           <p className="text-sm leading-5 text-ink">{draft.description}</p>
         </div>
 
         <div className="flex flex-col gap-1.5 pb-1">
-          <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+          <p className="text-headline font-semibold text-ink">
             {t("preview.details")}
           </p>
           <dl>
@@ -453,7 +454,7 @@ export default function SellPreview({
             granted (no coordinates yet). */}
         {latitude != null && longitude != null && (
           <div className="flex flex-col gap-1.5 pb-1">
-            <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+            <p className="text-headline font-semibold text-ink">
               {t("detail.pickupMap")}
             </p>
             <div className="relative z-0">
@@ -505,14 +506,14 @@ export default function SellPreview({
           <button
             type="button"
             onClick={onEditFields}
-            className="flex h-14 flex-1 items-center justify-center rounded-full border border-line px-6 text-base font-semibold text-ink hover:bg-surface"
+            className="glass-regular flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-ink"
           >
             {t("preview.edit")}
           </button>
           <button
             type="button"
             onClick={onPublish}
-            className="flex h-14 flex-1 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+            className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-white"
           >
             {isEdit ? t("preview.saveChanges") : t("preview.upload")}
           </button>

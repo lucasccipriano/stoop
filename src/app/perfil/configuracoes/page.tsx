@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  FilterChip,
   NavRow,
   Overline,
   SettingRow,
@@ -12,7 +11,11 @@ import {
 } from "../_components";
 import { useAuth } from "@/context/AuthContext";
 import { markJustLoggedOut } from "@/lib/auth-flow";
-import { requestCurrentPosition } from "@/lib/geolocation";
+import {
+  locationBlocker,
+  requestCurrentPosition,
+} from "@/lib/geolocation";
+import { resolvePlaceName } from "@/lib/reverse-geocode";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Lang } from "@/lib/i18n";
 
@@ -46,7 +49,7 @@ const DISTANCE_MAX_KM = 30;
  */
 export default function PerfilConfiguracoesPage() {
   const { t, lang, setLang } = useLanguage();
-  const { user, signOut, locationStatus, setLocation } = useAuth();
+  const { user, signOut, locationStatus, setLocation, profile } = useAuth();
   const router = useRouter();
   const [distanceKm, setDistanceKm] = useState(3);
   // "Use my location" is real (Lucas, 2026-12-11): the switch
@@ -57,32 +60,73 @@ export default function PerfilConfiguracoesPage() {
   // Before, the toggle was decorative — it never asked for
   // anything, which is why "the location isn't picked up".
   const [locBusy, setLocBusy] = useState(false);
-  const [locError, setLocError] = useState(false);
+  // The failure line says WHY: "insecure" (the phone over the
+  // http LAN/hotspot address — no geolocation exists there, so
+  // "try again" would never work) gets its own honest message.
+  const [locError, setLocError] = useState<"generic" | "insecure" | null>(
+    null,
+  );
   const locationOn = locationStatus === "granted";
+  // Detected place (Lucas, 2026-12-12: "mostra o bairro
+  // detetado nas Definições" + "pega a localização atual"):
+  // after a capture, show WHERE the fix landed and how coarse
+  // it was, so a bad fix is visible before it poisons a
+  // listing's pickup map. `freshFix` is this session's capture
+  // (place + accuracy); `savedPlace` is the place resolved
+  // from the profile's stored coordinates, shown on later
+  // visits when no fresh capture happened.
+  const [freshFix, setFreshFix] = useState<{
+    place: string | null;
+    accuracyM: number;
+  } | null>(null);
+  const [savedPlace, setSavedPlace] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (profile?.latitude != null && profile?.longitude != null) {
+      resolvePlaceName(profile.latitude, profile.longitude).then((name) => {
+        if (!cancelled) setSavedPlace(name);
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [profile?.latitude, profile?.longitude]);
   async function onLocationToggle(next: boolean) {
     if (locBusy) return;
     if (!next) {
-      setLocError(false);
+      setLocError(null);
+      setFreshFix(null);
       await setLocation("declined");
       return;
     }
     setLocBusy(true);
-    setLocError(false);
+    setLocError(null);
+    // Always the CURRENT position: the shared helper asks for
+    // a fresh high-accuracy fix, never a cached one.
     const pos = await requestCurrentPosition();
     setLocBusy(false);
     if (!pos) {
-      setLocError(true);
+      setLocError(
+        locationBlocker() === "insecure" ? "insecure" : "generic",
+      );
       return;
     }
-    await setLocation("granted", {
-      latitude: pos.coords.latitude,
-      longitude: pos.coords.longitude,
-    });
+    const { latitude, longitude, accuracy } = pos.coords;
+    const place = await resolvePlaceName(latitude, longitude);
+    setFreshFix({ place, accuracyM: accuracy });
+    await setLocation("granted", { latitude, longitude });
   }
+  const detectedPlace = freshFix?.place ?? savedPlace;
+  const accuracyLabel =
+    freshFix == null
+      ? null
+      : freshFix.accuracyM < 1000
+        ? `${Math.round(freshFix.accuracyM)} m`
+        : `${(freshFix.accuracyM / 1000).toFixed(1)} km`;
   const fillPct = (distanceKm / DISTANCE_MAX_KM) * 100;
 
   return (
-    <div className="mx-auto w-full max-w-[560px] px-5">
+    <div className="mx-auto w-full max-w-[560px] px-4">
       <TopBar title={t("settings.title")} />
       <div className="mt-4 flex flex-col gap-6">
         <section
@@ -99,19 +143,33 @@ export default function PerfilConfiguracoesPage() {
           />
           {locError && (
             <p className="px-1 text-[13px] leading-[18px] text-accent">
-              {t("settings.locationError")}
+              {t(
+                locError === "insecure"
+                  ? "settings.locationInsecure"
+                  : "settings.locationError",
+              )}
+            </p>
+          )}
+          {locationOn && detectedPlace && (
+            <p className="px-1 text-[13px] leading-[18px] text-ink-secondary">
+              {accuracyLabel
+                ? t("settings.locationDetectedAccuracy", {
+                    place: detectedPlace,
+                    accuracy: accuracyLabel,
+                  })
+                : t("settings.locationDetected", { place: detectedPlace })}
             </p>
           )}
           <SettingRow
             title={t("settings.distance")}
             sub={t("settings.distanceSub")}
           />
-          <div className="flex flex-col gap-3 rounded-3xl bg-surface px-4 py-5">
+          <div className="flex flex-col gap-3 rounded-2xl bg-white px-4 py-4 shadow-small">
             <div className="flex items-center justify-between">
-              <p className="text-[15px] font-medium leading-5 text-ink">
+              <p className="text-subheadline font-semibold text-ink">
                 {t("settings.maxDistance")}
               </p>
-              <p className="text-[15px] font-medium leading-5 text-ink">
+              <p className="text-subheadline font-semibold text-ink">
                 {distanceKm} km
               </p>
             </div>
@@ -135,7 +193,7 @@ export default function PerfilConfiguracoesPage() {
             </div>
             <div aria-hidden="true" className="h-px w-full bg-[#ece6de] opacity-60" />
             <div className="flex items-center gap-3">
-              <p className="min-w-0 flex-1 text-[15px] font-medium leading-5 text-ink">
+              <p className="min-w-0 flex-1 text-body text-ink">
                 {t("settings.furtherAway")}
               </p>
               <Toggle label={t("settings.furtherAway")} defaultOn />
@@ -148,19 +206,37 @@ export default function PerfilConfiguracoesPage() {
           className="flex flex-col gap-2"
         >
           <Overline>{t("settings.language")}</Overline>
+          {/* DS SegmentedControl: glass track (Regular fill +
+              Clear effects, .glass-segmented), 36 high, radius
+              10; selected segment solid white, radius 8, inset
+              3, Subheadline Semibold; unselected Subheadline
+              Regular secondary. The selected segment carries
+              Shadow/Small so it reads on the translucent track
+              over the white page (the DS draws no shadow —
+              flagged in DECISIONS.md). */}
           <div
-            className="flex items-center gap-1.5"
+            className="glass-segmented flex h-9 items-center rounded-[10px] p-[3px]"
             role="group"
             aria-label={t("settings.language")}
           >
-            {LANGUAGES.map(({ value, label }) => (
-              <FilterChip
-                key={value}
-                label={label}
-                selected={lang === value}
-                onSelect={() => setLang(value)}
-              />
-            ))}
+            {LANGUAGES.map(({ value, label }) => {
+              const selected = lang === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setLang(value)}
+                  className={`flex h-[30px] flex-1 items-center justify-center rounded-lg text-subheadline ${
+                    selected
+                      ? "bg-white font-semibold text-ink shadow-small"
+                      : "text-ink-secondary transition-colors hover:text-ink"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </section>
 

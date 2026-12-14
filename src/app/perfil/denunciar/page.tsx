@@ -103,17 +103,17 @@ export default function PerfilDenunciarPage() {
       />
 
       <div className="fixed inset-x-0 bottom-0 z-50">
-        <div className="mx-auto w-full max-w-[560px] rounded-t-[28px] bg-white px-5 pb-[34px] pt-3">
+        <div className="glass-regular mx-auto w-full max-w-[560px] rounded-t-[28px] px-4 pb-[34px] pt-2">
           <div className="flex flex-col gap-2">
             <span
               aria-hidden="true"
-              className="mx-auto h-1 w-10 rounded-[2px] bg-[#d9d4cc]"
+              className="mx-auto h-[5px] w-9 rounded-full bg-line"
             />
             <div className="flex flex-col gap-0.5 py-2">
-              <h1 className="text-xl font-medium leading-[26px] tracking-[-0.4px] text-ink">
+              <h1 className="text-title-3 font-semibold text-ink">
                 João Pedro
               </h1>
-              <p className="text-[13px] leading-[18px] text-ink-secondary">
+              <p className="text-subheadline text-ink-secondary">
                 {t("report.chatAbout")}
               </p>
             </div>

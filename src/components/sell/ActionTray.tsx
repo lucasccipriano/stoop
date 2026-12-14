@@ -49,7 +49,7 @@ export default function ActionTray({
               type="button"
               onClick={onContinue}
               disabled={continueDisabled}
-              className="flex h-12 shrink-0 items-center justify-center rounded-full bg-tile-olive px-5 text-sm font-semibold text-white hover:bg-tile-olive/90 disabled:opacity-40"
+              className="bg-tile-olive transition-colors hover:bg-tile-olive/90 flex h-[50px] shrink-0 items-center justify-center rounded-full px-5 text-body font-semibold text-white disabled:opacity-40"
             >
               {t("tray.continue")}
             </button>

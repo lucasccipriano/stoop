@@ -56,7 +56,7 @@ function CallbackInner() {
   if (notConfigured) {
     return (
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col items-center justify-center gap-4 px-5 text-center">
-        <p className="text-2xl font-medium leading-[30px] text-ink">
+        <p className="text-title-2 font-semibold text-ink">
           {t("auth.setupTitle")}
         </p>
         <p className="text-[15px] leading-[22px] text-ink-secondary">
@@ -65,7 +65,7 @@ function CallbackInner() {
         <button
           type="button"
           onClick={() => router.push("/login")}
-          className="flex h-14 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+          className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
         >
           {t("auth.login")}
         </button>
@@ -77,7 +77,7 @@ function CallbackInner() {
     const isNetwork = error === "network";
     return (
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col items-center justify-center gap-4 px-5 text-center">
-        <p className="text-2xl font-medium leading-[30px] text-ink">
+        <p className="text-title-2 font-semibold text-ink">
           {t(isNetwork ? "auth.networkErrorTitle" : "auth.linkInvalid")}
         </p>
         <p className="text-[15px] leading-[22px] text-ink-secondary">
@@ -86,7 +86,7 @@ function CallbackInner() {
         <button
           type="button"
           onClick={() => router.push("/login")}
-          className="flex h-14 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+          className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
         >
           {t("auth.login")}
         </button>

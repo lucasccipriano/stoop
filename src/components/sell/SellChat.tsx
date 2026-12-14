@@ -319,7 +319,7 @@ export default function SellChat({
     <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col px-4">
       {/* Top bar — sticky, so it stays on screen while the
           seller scrolls (Lucas, 2026-12-10). */}
-      <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+      <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
         <Link
           href="/"
           aria-label={t("boxie.close")}
@@ -327,7 +327,7 @@ export default function SellChat({
         >
           <XIcon className="h-5 w-5" />
         </Link>
-        <p className="flex-1 text-center text-[15px] font-semibold leading-5 text-ink">
+        <p className="flex-1 text-center text-headline font-semibold text-ink">
           Boxie
         </p>
         <span className="w-11 shrink-0" aria-hidden="true" />
@@ -338,7 +338,7 @@ export default function SellChat({
           <div className="flex flex-col items-center gap-6 px-6 pt-14 text-center">
             <BoxieMark size={96} />
             <div>
-              <h1 className="text-2xl font-medium leading-[30px] text-ink">
+              <h1 className="text-title-2 font-semibold text-ink">
                 {t("boxie.welcomeTitle1")}
                 <br />
                 {welcomeTitle2}
@@ -349,7 +349,16 @@ export default function SellChat({
             </div>
           </div>
 
-          <div className="mt-[140px]">{pickerRows}</div>
+          {/* Picker pinned above the floating composer (Lucas,
+              2026-12-12): a fixed 140px spacer left the third
+              option hidden behind the composer on shorter
+              phones, with no bottom padding to scroll it clear.
+              mt-auto makes the gap flexible so the three rows
+              always sit fully above the pill, and pb-24 (the
+              thread's own clearance) keeps them clear of the
+              52px composer at bottom-6; on very short screens
+              the page scrolls and the padding still clears it. */}
+          <div className="mt-auto pb-24 pt-10">{pickerRows}</div>
         </>
       ) : (
         <>

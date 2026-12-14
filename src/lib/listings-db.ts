@@ -114,12 +114,41 @@ export type SaveListingInput = {
  * the update must not touch the listing's status (a Reserved
  * listing stays Reserved) or its identity.
  */
+/**
+ * Canonical listing category (Lucas, 2026-12-12: find could
+ * not locate any sofa — "nem com nome armchair"). The rows
+ * were written with the DRAFT category ("Armchairs",
+ * "Sideboards") because listingRowColumns stored the
+ * draft's category verbatim, while the catalogue taxonomy —
+ * and everything that matches on it (find's strict category
+ * check, the Explore chips) — uses the listing form
+ * ("Armchair", "Storage"). Six of the eight names coincide,
+ * which is why desks and beds were findable and sofas were
+ * not. Write the listing form from now on, and normalize on
+ * read so rows already stored in the draft form heal
+ * without a republish.
+ */
+const DRAFT_TO_LISTING_CATEGORY: Record<string, string> = {
+  Sideboards: "Storage",
+  Desks: "Desks",
+  Beds: "Beds",
+  Armchairs: "Armchair",
+  Tables: "Tables",
+  Chairs: "Chairs",
+  Storage: "Storage",
+  Lighting: "Lighting",
+};
+
+function listingCategory(raw: string): string {
+  return DRAFT_TO_LISTING_CATEGORY[raw] ?? raw;
+}
+
 function listingRowColumns(input: SaveListingInput, imageUrls: string[]) {
   const d = input.draft;
   return {
     title: d.title,
     description: d.description,
-    category: d.category,
+    category: listingCategory(d.category),
     material: d.material || null,
     condition: d.condition,
     height_cm: d.heightCm || null,
@@ -158,11 +187,11 @@ function listingRowColumns(input: SaveListingInput, imageUrls: string[]) {
  */
 export async function saveListingToSupabase(
   input: SaveListingInput,
-): Promise<boolean> {
+): Promise<string[] | null> {
   const supabase = getSupabase();
   if (!supabase) {
     console.warn("[listings] Supabase not configured, local only");
-    return false;
+    return null;
   }
   try {
     const imageUrls = await uploadListingPhotos(
@@ -179,7 +208,7 @@ export async function saveListingToSupabase(
     });
     if (error) {
       console.error("[listings] insert failed:", error.message);
-      return false;
+      return null;
     }
     // No minimum set (0) means "no minimum": Boxie escalates
     // offers instead of countering, so no private row is needed.
@@ -199,13 +228,16 @@ export async function saveListingToSupabase(
       }
     }
     console.log(`[listings] saved ${input.listingId} to Supabase`);
-    return true;
+    // The hosted photo URLs, so the caller can swap the local
+    // copy's data URLs for them (localStorage quota fix,
+    // Lucas, 2026-12-12 — see swapListingPhotosToRemote).
+    return imageUrls;
   } catch (err) {
     console.error(
       "[listings] save failed:",
       err instanceof Error ? err.message : err,
     );
-    return false;
+    return null;
   }
 }
 
@@ -221,11 +253,11 @@ export async function saveListingToSupabase(
  */
 export async function updateListingInSupabase(
   input: SaveListingInput,
-): Promise<boolean> {
+): Promise<string[] | null> {
   const supabase = getSupabase();
   if (!supabase) {
     console.warn("[listings] Supabase not configured, local only");
-    return false;
+    return null;
   }
   try {
     const folder = `${input.userId}/${input.listingId}`;
@@ -250,7 +282,7 @@ export async function updateListingInSupabase(
       .eq("seller_id", input.userId);
     if (error) {
       console.error("[listings] update failed:", error.message);
-      return false;
+      return null;
     }
     if (d.lowest > 0) {
       const { error: privError } = await supabase
@@ -273,13 +305,13 @@ export async function updateListingInSupabase(
         .eq("listing_id", input.listingId);
     }
     console.log(`[listings] updated ${input.listingId} in Supabase`);
-    return true;
+    return imageUrls;
   } catch (err) {
     console.error(
       "[listings] update failed:",
       err instanceof Error ? err.message : err,
     );
-    return false;
+    return null;
   }
 }
 
@@ -375,7 +407,7 @@ function toListing(
     id: row.id,
     title: row.title,
     priceCents: row.price_cents,
-    category: row.category,
+    category: listingCategory(row.category),
     condition: asCondition(row.condition),
     location: row.location,
     neighbourhood: row.neighbourhood,

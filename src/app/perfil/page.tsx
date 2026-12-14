@@ -132,7 +132,7 @@ export default function PerfilPage() {
     <div className="mx-auto w-full max-w-[560px] px-4">
       <div className="flex flex-col gap-4 pt-6">
         <header className="flex items-center justify-between">
-          <h1 className="text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+          <h1 className="text-title-1 font-semibold text-ink">
             {heading}
           </h1>
           <span className="flex h-9 items-center justify-center rounded-full bg-surface px-3 text-[13px] leading-[18px] text-ink">
@@ -144,7 +144,7 @@ export default function PerfilPage() {
 
         <Link
           href="/perfil/publico"
-          className="flex h-[88px] items-center gap-4"
+          className="flex min-h-16 items-center gap-4 py-2"
           aria-label={t("perfil.ariaCard", { name: displayName })}
         >
           {user ? (
@@ -165,16 +165,16 @@ export default function PerfilPage() {
           )}
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex items-center gap-2">
-              <span className="text-xl font-medium leading-[26px] tracking-[-0.4px] text-ink">
+              <span className="text-title-3 font-semibold text-ink">
                 {displayName}
               </span>
               <VerifiedBadgeIcon className="h-4 w-4 shrink-0" />
             </span>
-            <span className="text-[13px] leading-[18px] text-ink-secondary">
+            <span className="text-subheadline text-ink-tertiary">
               {user && handle ? `@${handle}` : t("perfil.ratingLine")}
             </span>
           </span>
-          <ChevronRightIcon className="h-5 w-5 shrink-0 text-ink" />
+          <ChevronRightIcon className="h-5 w-5 shrink-0 text-ink-tertiary" />
         </Link>
 
         <section
@@ -183,7 +183,7 @@ export default function PerfilPage() {
         >
           <div className="flex items-start gap-4">
             <BoxieMark size={32} />
-            <h2 className="w-[113px] text-xl font-medium leading-[26px] tracking-[-0.4px] text-ink">
+            <h2 className="w-[113px] text-title-3 font-semibold text-ink">
               {t("perfil.plan")}
             </h2>
           </div>

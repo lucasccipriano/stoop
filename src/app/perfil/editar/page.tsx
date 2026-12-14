@@ -120,7 +120,7 @@ export default function PerfilEditarPage() {
         <button
           type="submit"
           disabled={!canSave}
-          className="flex h-14 w-full items-center justify-center rounded-full bg-ink text-base font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
+          className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] w-full items-center justify-center rounded-full text-body font-semibold text-white disabled:opacity-40"
         >
           {t("common.save")}
         </button>

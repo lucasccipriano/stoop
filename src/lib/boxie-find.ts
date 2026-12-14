@@ -24,6 +24,15 @@ export interface SearchFilters {
   free?: boolean;
   condition?: string;
   keywords: string[];
+  /** The words that name the item itself — what's left of
+      `keywords` after removing the words the structured
+      filters already captured (category/colour/condition
+      vocabularies) and price fragments. An exact match must
+      hit at least one of these in the listing's text when
+      the list is non-empty (Lucas, 2026-12-12: "clothing
+      rack" returned every cheap listing, because keyword
+      scoring only sorted — it never filtered). */
+  itemKeywords: string[];
 }
 
 const norm = (s: string) =>
@@ -35,7 +44,7 @@ const norm = (s: string) =>
 const CATEGORY_WORDS: Array<{ re: RegExp; category: string }> = [
   { re: /\b(secretaria|escrivaninha|desk)\b/, category: "Desks" },
   { re: /\b(sideboard|aparador)\b/, category: "Storage" },
-  { re: /\b(armario|wardrobe|estante|shelf|comoda|dresser|arrumacao|storage)\b/, category: "Storage" },
+  { re: /\b(armario|wardrobe|estante|shelf|comoda|dresser|arrumacao|storage|rack|cabideiro|charriot)\b/, category: "Storage" },
   { re: /\b(cama|bed)\b/, category: "Beds" },
   { re: /\b(poltrona|armchair)\b/, category: "Armchair" },
   { re: /\b(sofa)\b/, category: "Armchair" },
@@ -91,7 +100,7 @@ function parseEuros(text: string): number | null {
 /** Pull the item, colour and price out of a message (EN+PT). */
 export function extractSearchFilters(text: string): SearchFilters {
   const t = norm(text);
-  const f: SearchFilters = { keywords: [] };
+  const f: SearchFilters = { keywords: [], itemKeywords: [] };
 
   f.category = CATEGORY_WORDS.find((c) => c.re.test(t))?.category;
 
@@ -128,6 +137,20 @@ export function extractSearchFilters(text: string): SearchFilters {
     .split(/\s+/)
     .filter((w) => w.length > 2 && !STOPWORDS.has(w));
 
+  // The item words: keywords the structured filters did NOT
+  // already capture, minus price fragments. "clothing rack"
+  // → ["clothing"] ("rack" is a Storage word); "sofá verde
+  // até 200€" → [] (sofá = category, verde = colour, 200 =
+  // price), so attribute-only searches keep working purely
+  // on the structured filters.
+  const explained = (w: string): boolean =>
+    CATEGORY_WORDS.some((c) => c.re.test(w)) ||
+    COLOR_WORDS.some((c) => c.terms.includes(w)) ||
+    CONDITION_WORDS.some((c) => c.re.test(w));
+  f.itemKeywords = f.keywords.filter(
+    (w) => !/^\d+$/.test(w) && !explained(w),
+  );
+
   return f;
 }
 
@@ -154,6 +177,8 @@ export function mergeFilters(prev: SearchFilters, next: SearchFilters): SearchFi
     free: next.free ?? prev.free,
     condition: next.condition ?? prev.condition,
     keywords: next.keywords.length > 0 ? next.keywords : prev.keywords,
+    itemKeywords:
+      next.itemKeywords.length > 0 ? next.itemKeywords : prev.itemKeywords,
   };
 }
 
@@ -187,6 +212,16 @@ function score(l: Listing, f: SearchFilters): number {
   return s;
 }
 
+/** Hits on the item words only — the exact-match gate. */
+function itemScore(l: Listing, f: SearchFilters): number {
+  const text = listingText(l);
+  let s = 0;
+  for (const kw of f.itemKeywords) {
+    if (new RegExp(`\\b${kw}`).test(text)) s += 1;
+  }
+  return s;
+}
+
 export interface FindResults {
   exact: Listing[];
   /** Same category, price/colour/condition relaxed. */
@@ -213,6 +248,12 @@ export function findListings(
   );
   const exact = pool
     .filter((l) => matchesStrict(l, f))
+    // When the user named an item ("clothing rack"), a
+    // listing that matches none of those words is not a
+    // result — before this gate, the strict checks were all
+    // vacuous for such a query and every buyable listing
+    // came back as an "exact" match, cheapest first.
+    .filter((l) => f.itemKeywords.length === 0 || itemScore(l, f) > 0)
     .sort((a, b) => score(b, f) - score(a, f) || a.priceCents - b.priceCents)
     .slice(0, 6);
   if (exact.length > 0) return { exact, relaxed: [] };

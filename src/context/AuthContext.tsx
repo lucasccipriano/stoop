@@ -397,14 +397,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       coords?: { latitude: number; longitude: number },
     ) => {
       if (!user) return;
+      // One value for the session and the row (Lucas,
+      // 2026-12-12, wrong pickup map): before, turning the
+      // location off kept the old coordinates in the session
+      // while nulling them in the database, so a listing
+      // published in that session still carried a place the
+      // profile no longer had. Declined clears both; a
+      // status change without fresh coordinates keeps both.
+      const latitude =
+        coords?.latitude ??
+        (status === "declined" ? null : (profile?.latitude ?? null));
+      const longitude =
+        coords?.longitude ??
+        (status === "declined" ? null : (profile?.longitude ?? null));
       setProfile((prev) =>
         prev
-          ? {
-              ...prev,
-              location_status: status,
-              latitude: coords?.latitude ?? prev.latitude,
-              longitude: coords?.longitude ?? prev.longitude,
-            }
+          ? { ...prev, location_status: status, latitude, longitude }
           : prev,
       );
       const supabase = getSupabase();
@@ -413,13 +421,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         {
           id: user.id,
           location_status: status,
-          latitude: coords?.latitude ?? null,
-          longitude: coords?.longitude ?? null,
+          latitude,
+          longitude,
         },
         { onConflict: "id" },
       );
     },
-    [user],
+    [user, profile],
   );
 
   const value = useMemo<AuthContextValue>(

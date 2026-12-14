@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { fileToDataUrl } from "@/lib/sell-draft";
@@ -18,12 +18,23 @@ import { fileToDataUrl } from "@/lib/sell-draft";
  * card only calls `onTakePhoto`. The hidden gallery input
  * lives here, but the parent keeps the ref so its ActionTray
  * can open the gallery too.
+ *
+ * The in-app camera (getUserMedia) only exists in secure
+ * contexts — HTTPS or localhost. Opened over plain HTTP (the
+ * phone on the LAN/hotspot address), it is unavailable and
+ * "Take photo" dead-ended (Lucas, 2026-12-12). So the card
+ * also carries a native capture input (`capture="environment"`):
+ * when getUserMedia is missing, the button opens the phone's
+ * own camera instead, which works in any context. The parent
+ * can pass `cameraFileRef` to reach the same input from its
+ * tray and its camera-error fallback.
  */
 export default function PhotoAttachCard({
   photos,
   onPhotosChange,
   onTakePhoto,
   fileRef,
+  cameraFileRef,
   maxPhotos = 5,
   className = "",
 }: {
@@ -33,11 +44,30 @@ export default function PhotoAttachCard({
   onTakePhoto: () => void;
   /** The hidden gallery input's ref — the parent's tray uses it too. */
   fileRef: RefObject<HTMLInputElement | null>;
+  /** The hidden native-camera input's ref — the parent's tray
+   * and camera-error fallback use it too. Optional: without
+   * it the card keeps its own ref for the button fallback. */
+  cameraFileRef?: RefObject<HTMLInputElement | null>;
   maxPhotos?: number;
   className?: string;
 }) {
   const { t } = useLanguage();
   const [readError, setReadError] = useState<string | null>(null);
+  const ownCameraRef = useRef<HTMLInputElement | null>(null);
+  const captureRef = cameraFileRef ?? ownCameraRef;
+
+  /** In-app camera when it can exist (secure context);
+   * otherwise the phone's own camera via the capture input. */
+  function handleTakePhoto() {
+    if (
+      typeof navigator !== "undefined" &&
+      typeof navigator.mediaDevices?.getUserMedia === "function"
+    ) {
+      onTakePhoto();
+    } else {
+      captureRef.current?.click();
+    }
+  }
 
   async function addFiles(files: FileList | null) {
     if (!files) return;
@@ -98,9 +128,9 @@ export default function PhotoAttachCard({
       <div className="flex w-full gap-2 pt-1.5">
         <button
           type="button"
-          onClick={onTakePhoto}
+          onClick={handleTakePhoto}
           disabled={photos.length >= maxPhotos}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
+          className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold text-white disabled:opacity-40"
         >
           <CameraIcon className="h-5 w-5" />
           {t("photos.take")}
@@ -109,7 +139,7 @@ export default function PhotoAttachCard({
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={photos.length >= maxPhotos}
-          className="flex h-12 shrink-0 items-center justify-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink hover:bg-surface disabled:opacity-40"
+          className="glass-regular flex h-[50px] shrink-0 items-center justify-center rounded-full px-5 text-body font-semibold text-ink disabled:opacity-40"
         >
           {t("photos.gallery")}
         </button>
@@ -120,6 +150,21 @@ export default function PhotoAttachCard({
           multiple
           className="hidden"
           aria-label={t("photos.chooseGallery")}
+          onChange={(e) => {
+            void addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        {/* Native camera (one photo per open): the fallback
+            when the in-app camera cannot exist, and the
+            parents' fallback when it fails. */}
+        <input
+          ref={captureRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          aria-label={t("photos.take")}
           onChange={(e) => {
             void addFiles(e.target.files);
             e.target.value = "";

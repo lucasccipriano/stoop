@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { withSignedIn } from "@/lib/auth-flow";
-import { requestCurrentPosition } from "@/lib/geolocation";
+import {
+  locationBlocker,
+  requestCurrentPosition,
+} from "@/lib/geolocation";
 import {
   AuthPrimaryButton,
   AuthScreen,
@@ -37,6 +40,10 @@ function LocationInner() {
     router.push(returnTo.startsWith("/") ? returnTo : "/");
   };
   const [declined, setDeclined] = useState(false);
+  // True when the failure is the insecure test address (the
+  // phone over http): the declined screen then explains the
+  // real cause instead of the generic "turn it on later".
+  const [insecure, setInsecure] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // Location only makes sense with an account: without a session,
@@ -61,6 +68,7 @@ function LocationInner() {
     const pos = await requestCurrentPosition();
     if (!pos) {
       setBusy(false);
+      setInsecure(locationBlocker() === "insecure");
       setDeclined(true);
       return;
     }
@@ -96,7 +104,11 @@ function LocationInner() {
           variant="info"
           eyebrow={t("auth.infoEyebrow")}
           title={t("auth.turnOnLater")}
-          body={t("auth.turnOnLaterBody")}
+          body={t(
+            insecure
+              ? "auth.locationInsecureBody"
+              : "auth.turnOnLaterBody",
+          )}
         />
       </AuthScreen>
     );
