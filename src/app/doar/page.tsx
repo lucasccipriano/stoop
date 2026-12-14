@@ -7,9 +7,13 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { analysePhotos } from "@/lib/boxie-analyse";
 import { applyPhotoAnalysis } from "@/lib/photo-analysis";
-import { saveUserListing } from "@/lib/user-listings";
+import {
+  saveUserListing,
+  swapListingPhotosToRemote,
+} from "@/lib/user-listings";
 import { saveListingToSupabase } from "@/lib/listings-db";
 import { resolvePlaceName } from "@/lib/reverse-geocode";
+import { newId } from "@/lib/id";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { conditionLabel, weekdayShort } from "@/lib/i18n";
@@ -34,6 +38,7 @@ import {
   CHARITY_SHOPS,
   CITY_COLLECTION_URL,
   categoryPlural,
+  charityShopsNear,
   nextSunday,
   peekPendingDonatePhotos,
   recommendDestination,
@@ -242,6 +247,7 @@ export default function DoarPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const cameraFileRef = useRef<HTMLInputElement | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -273,9 +279,22 @@ export default function DoarPage() {
     } catch {
       setCameraError(t("photos.noCamera"));
       stopCamera();
-      fileRef.current?.click();
+      cameraFileRef.current?.click();
     } finally {
       setCameraStarting(false);
+    }
+  }
+
+  /** The tray's camera button, under the same rule as the
+   * attach card: the in-app camera where it can exist
+   * (secure contexts), the phone's own camera — the capture
+   * input inside the card — everywhere else (Lucas,
+   * 2026-12-12). */
+  function handleTakePhoto() {
+    if (typeof navigator.mediaDevices?.getUserMedia === "function") {
+      void openCamera();
+    } else {
+      cameraFileRef.current?.click();
     }
   }
 
@@ -384,7 +403,7 @@ export default function DoarPage() {
     // A donation publishes as Free (€0) — the catalogue already
     // renders €0 as "Free".
     const listing: Listing = {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: draft.title,
       priceCents: 0,
       minPriceCents: 0,
@@ -428,6 +447,8 @@ export default function DoarPage() {
         longitude: profile?.longitude ?? null,
         sellerName,
         sellerSince: sellerSinceYear,
+      }).then((urls) => {
+        if (urls) swapListingPhotosToRemote(user.id, listing.id, urls);
       });
     }
     setStage("done");
@@ -449,7 +470,7 @@ export default function DoarPage() {
   }
 
   const topBar = (title: string, onBack: () => void, sub?: string) => (
-    <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+    <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
       <button
         type="button"
         onClick={onBack}
@@ -459,9 +480,9 @@ export default function DoarPage() {
         <ArrowLeftIcon className="h-5 w-5" />
       </button>
       <div className="flex-1 text-center">
-        <p className="text-[15px] font-semibold leading-5 text-ink">{title}</p>
+        <p className="text-headline font-semibold text-ink">{title}</p>
         {sub && (
-          <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+          <p className="text-subheadline text-ink-tertiary">
             {sub}
           </p>
         )}
@@ -470,9 +491,9 @@ export default function DoarPage() {
     </div>
   );
 
-  const overline = "text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary";
+  const overline = "text-headline font-semibold text-ink";
   const primaryBtn =
-    "flex h-14 w-full items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90 disabled:opacity-40";
+    "bg-ink transition-colors hover:bg-ink/90 flex h-[50px] w-full items-center justify-center rounded-full px-5 text-body font-semibold text-white disabled:opacity-40";
 
   return (
     <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col px-4">
@@ -520,6 +541,7 @@ export default function DoarPage() {
                   onPhotosChange={setPhotos}
                   onTakePhoto={openCamera}
                   fileRef={fileRef}
+                  cameraFileRef={cameraFileRef}
                   maxPhotos={MAX_PHOTOS}
                 />
                 {cameraError && (
@@ -536,7 +558,7 @@ export default function DoarPage() {
               onContinue={() => setStage("analysing")}
               continueDisabled={photos.length < 2}
               onComposerSend={sendChat}
-              onTakePhoto={openCamera}
+              onTakePhoto={handleTakePhoto}
               onAddFromGallery={() => fileRef.current?.click()}
             />
           )}
@@ -589,7 +611,7 @@ export default function DoarPage() {
             className="h-[134px] w-[134px] rounded-full object-cover"
           />
           <div>
-            <h1 className="text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+            <h1 className="text-title-1 font-semibold text-ink">
               {t("sell.analyzing")}
             </h1>
             <p className="mt-2 text-sm leading-5 text-ink-secondary">
@@ -725,7 +747,7 @@ export default function DoarPage() {
                 </p>
                 <Link
                   href="/localizacao?returnTo=%2Fdoar"
-                  className="flex h-12 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-white"
+                  className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
                 >
                   {t("donate.setLocation")}
                 </Link>
@@ -814,7 +836,7 @@ export default function DoarPage() {
               unoptimized={heroPhoto.startsWith("data:")}
               className="h-[220px] w-full rounded-[28px] object-cover"
             />
-            <h1 className="text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink">
+            <h1 className="text-title-2 font-semibold text-ink">
               {draft.title} · {t("donate.free")}
             </h1>
             <div className="flex flex-wrap gap-2">
@@ -860,7 +882,7 @@ export default function DoarPage() {
                 />
               )}
             </div>
-            {CHARITY_SHOPS.map((shop) => (
+            {charityShopsNear(profile?.latitude, profile?.longitude).map((shop) => (
               <button
                 key={shop.id}
                 type="button"
@@ -892,7 +914,7 @@ export default function DoarPage() {
         <>
           {topBar(institution.name, () => setStage("institutions"))}
           <div className="fade-in flex flex-col gap-4 pb-32 pt-8">
-            <h1 className="text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+            <h1 className="text-title-1 font-semibold text-ink">
               {t("donate.howGetThere")}
             </h1>
             <div className="flex flex-wrap gap-2">
@@ -974,7 +996,7 @@ export default function DoarPage() {
         <>
           {topBar(t("donate.cityCollection"), () => setStage("destination"))}
           <div className="fade-in flex flex-col gap-4 pb-40 pt-8">
-            <h1 className="text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+            <h1 className="text-title-1 font-semibold text-ink">
               {t("donate.cityTitle")}
             </h1>
             <p className="text-base leading-[22px] text-ink-secondary">
@@ -1012,7 +1034,7 @@ export default function DoarPage() {
               <button
                 type="button"
                 onClick={() => setStage("destination")}
-                className="flex h-14 w-full items-center justify-center rounded-full border border-line bg-white px-6 text-base font-semibold text-ink hover:bg-surface"
+                className="glass-regular flex h-[50px] w-full items-center justify-center rounded-full px-5 text-body font-semibold text-ink"
               >
                 {t("donate.giveInstead")}
               </button>
@@ -1098,7 +1120,7 @@ export default function DoarPage() {
             </div>
           </div>
           <div className="fade-in mt-5 flex flex-col gap-2.5 px-5 text-center">
-            <h1 className="text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+            <h1 className="text-title-1 font-semibold text-ink">
               {t("donate.doneTitle")}
             </h1>
             <p className="text-[15px] leading-[22px] text-ink-secondary">
@@ -1108,7 +1130,7 @@ export default function DoarPage() {
           <div className="fade-in mt-auto flex gap-2 pb-7 pt-6">
             <Link
               href="/"
-              className="flex h-14 flex-1 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-white"
             >
               {t("preview.backHome")}
             </Link>

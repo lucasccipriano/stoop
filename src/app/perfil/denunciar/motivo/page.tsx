@@ -123,7 +123,7 @@ export default function PerfilDenunciarMotivoPage() {
             </p>
             <Link
               href="/perfil/denunciar/retorno"
-              className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold leading-5 text-white hover:bg-ink/90"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold text-white"
             >
               {t("motivo.send")}
               <ArrowRightIcon className="h-5 w-5" />

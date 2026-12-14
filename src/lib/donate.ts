@@ -15,9 +15,23 @@ export type DonateDestination = "neighbour" | "charity" | "city";
     from lisboa.pt and junta pages. */
 export const CITY_COLLECTION_URL = "https://naminharualx.cm-lisboa.pt/";
 
-/** Charity shops and institutions that take furniture (Figma K4).
-    Names, distances and services are Figma's; the list is
-    illustrative until a real directory exists. */
+/** Charity shops and institutions that take furniture — a REAL
+    directory (Lucas, 2026-12-12: he asked for researched nearby
+    places instead of the two Figma placeholders). Every entry
+    was verified on 2026-12-12 against the organisation's own
+    site or listing: it accepts used furniture in good
+    condition, and `pickup` is true only where the organisation
+    itself offers collection (REMAR collects, evaluated per
+    request; Betel collects free; the Banco de Bens Doados
+    collects or takes delivery at its Alcântara warehouse —
+    donors are asked to phone first). Checked and left out:
+    the AMI Porta Amiga centres (Olaias and Chelas are closer,
+    but their official ReuseMap listings take clothes and
+    books, not furniture) and Cáritas Lisboa (its address is a
+    head office, not a drop-off point). Distances are
+    straight-line; `distanceKm` is the fallback from Lisbon
+    centre, and charityShopsNear() recomputes it from the
+    donor's location. */
 export interface CharityShop {
   id: string;
   name: string;
@@ -25,24 +39,95 @@ export interface CharityShop {
   /** "accepts armchairs · pick-up available" / "drop-off only". */
   noteKey: "donate.shopPickup" | "donate.shopDropoff";
   pickup: boolean;
+  latitude: number;
+  longitude: number;
+  address: string;
+  phone: string;
+  website: string;
 }
 
 export const CHARITY_SHOPS: CharityShop[] = [
   {
-    id: "loja-arroios",
-    name: "Loja Solidária Arroios",
-    distanceKm: 1.2,
+    id: "banco-bens-doados",
+    name: "Banco de Bens Doados",
+    distanceKm: 3.3,
     noteKey: "donate.shopPickup",
     pickup: true,
+    latitude: 38.7116,
+    longitude: -9.17528,
+    address:
+      "Av. de Ceuta, Bairro da Quinta do Cabrinha — Armazém, 1300-906 Lisboa",
+    phone: "+351213600500",
+    website: "http://www.bancodebensdoados.pt/",
   },
   {
-    id: "caritas",
-    name: "Cáritas Lisboa",
-    distanceKm: 2.0,
+    id: "espaco-bem",
+    name: "Espaço do B.E.M. — Marvila",
+    distanceKm: 3.5,
     noteKey: "donate.shopDropoff",
     pickup: false,
+    latitude: 38.74629,
+    longitude: -9.11338,
+    address: "Av. João Paulo II 562, 1950-154 Lisboa",
+    phone: "+351966340638",
+    website: "https://acras.pt/espaco-do-b-e-m/",
+  },
+  {
+    id: "remar-benfica",
+    name: "Remar — Loja Solidária",
+    distanceKm: 6.1,
+    noteKey: "donate.shopPickup",
+    pickup: true,
+    latitude: 38.74515,
+    longitude: -9.20367,
+    address: "R. da Venezuela 69 e 69 A, 1500-619 Lisboa",
+    phone: "+351217155593",
+    website: "http://www.partilhaconstante.org/",
+  },
+  {
+    id: "betel",
+    name: "Associação Betel",
+    distanceKm: 8.7,
+    noteKey: "donate.shopPickup",
+    pickup: true,
+    latitude: 38.66119,
+    longitude: -9.07635,
+    address: "R. José Magro 6A, 2830-350 Barreiro",
+    phone: "+351212070525",
+    website: "https://betelportugal.org/",
   },
 ];
+
+function haversineKm(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/** The directory ordered by distance from the donor, when
+    their location is known (the same profile coordinates the
+    step's map uses); the stored Lisbon-centre order otherwise. */
+export function charityShopsNear(
+  latitude: number | null | undefined,
+  longitude: number | null | undefined,
+): CharityShop[] {
+  if (latitude == null || longitude == null) return CHARITY_SHOPS;
+  return CHARITY_SHOPS.map((shop) => ({
+    ...shop,
+    distanceKm: haversineKm(latitude, longitude, shop.latitude, shop.longitude),
+  })).sort((a, b) => a.distanceKm - b.distanceKm);
+}
 
 export interface DonateRecommendation {
   recommended: DonateDestination;

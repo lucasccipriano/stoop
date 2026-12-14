@@ -121,21 +121,27 @@ export function NoticeWarningIcon({ className }: { className?: string }) {
   );
 }
 
-/** Overline: Inter SemiBold 10px, lh 12, tracking 1.2, uppercase, secondary. */
+/** Section header: Headline Semibold, label colour (Lucas,
+    2026-12-12 — the DS Footnote/secondary reading was tried
+    first and he found it too small on form screens; Headline
+    is the Apple form-section size). */
 export function Overline({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+    <p className="text-headline font-semibold text-ink">
       {children}
     </p>
   );
 }
 
 /**
- * Top bar (component 93:3673): 56px, px-12, py-6; back is a 44px surface
- * circle with a 20px arrow-left; title DM Sans SemiBold 15px/20px ink,
- * centred, with an optional 12px Regular secondary sub (1e.1 "Your
- * listings" shows "3 active · 1 reserved" under the title). Used on
- * L2–L5 and L7; L8 has no back button (7e-2 adds it back).
+ * Top bar — DS NavigationBar in Liquid Glass Regular (no edge
+ * stroke), sticky so content scrolls under it; back is a 44px
+ * surface circle with a 20px arrow-left; title Headline
+ * Semibold centred, with an optional Subheadline tertiary sub
+ * (1e.1 "Your listings" shows "3 active · 1 reserved" under
+ * the title). Pages using it are px-4, so the bar bleeds to
+ * the column edges with -mx-4. Used on L2–L5 and L7; L8 has
+ * no back button (7e-2 adds it back).
  */
 export function TopBar({
   title,
@@ -150,7 +156,7 @@ export function TopBar({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="-mx-2 flex items-center gap-2 px-3 py-1.5">
+    <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
       {showBack ? (
         <Link
           href={backHref}
@@ -163,11 +169,11 @@ export function TopBar({
         <span className="h-11 w-11 shrink-0" aria-hidden="true" />
       )}
       <div className="min-w-0 flex-1 text-center">
-        <h1 className="text-[15px] font-semibold leading-5 text-ink">
+        <h1 className="text-headline font-semibold text-ink">
           {title}
         </h1>
         {sub && (
-          <p className="text-xs leading-4 text-ink-secondary">{sub}</p>
+          <p className="text-subheadline text-ink-tertiary">{sub}</p>
         )}
       </div>
       <span className="h-11 w-11 shrink-0" aria-hidden="true" />
@@ -176,12 +182,12 @@ export function TopBar({
 }
 
 /**
- * Nav row (HF/Linha nav, 70:3068): bg surface, radius 20, px-16, py-12,
- * gap 12. Title DM Sans Medium 15px/20px ink; optional sub 13px/18px
- * secondary; optional lime badge (h-28, px-12, sparkles 12px, 13px);
- * 20px chevron. Rows with a badge are 52px tall, title-only 44px,
- * with a sub 66px. On 1e (111:10842) every row is 52px — pass `tall`
- * there (py-16 instead of py-12); other screens keep the L-flow heights.
+ * Nav row — DS ListCell: solid white (cells are never glass),
+ * radius 16, min-height 56 (64 with `tall`, the profile
+ * account rows), px-16, gap 12, Shadow/Small so the white cell
+ * reads on the white page. Title Body; optional sub
+ * Subheadline tertiary; optional lime badge; chevron where
+ * the row navigates.
  */
 export function NavRow({
   title,
@@ -202,14 +208,10 @@ export function NavRow({
 }) {
   const inner = (
     <>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-[15px] font-medium leading-5 text-ink">
-          {title}
-        </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-body text-ink">{title}</span>
         {sub && (
-          <span className="text-[13px] leading-[18px] text-ink-secondary">
-            {sub}
-          </span>
+          <span className="text-subheadline text-ink-tertiary">{sub}</span>
         )}
       </span>
       {badge && (
@@ -219,16 +221,14 @@ export function NavRow({
         </span>
       )}
       {chevron && (
-        <ChevronRightIcon className="h-5 w-5 shrink-0 text-ink" />
+        <ChevronRightIcon className="h-5 w-5 shrink-0 text-ink-tertiary" />
       )}
     </>
   );
   const className =
-    "flex items-center gap-3 rounded-[20px] bg-surface px-4 " +
-    (tall ? "py-4" : "py-3") +
-    (href
-      ? " transition-shadow hover:shadow-[0_8px_20px_rgba(42,33,27,0.12)]"
-      : "");
+    "flex items-center gap-3 rounded-2xl bg-white px-4 py-2 shadow-small " +
+    (tall ? "min-h-16" : "min-h-14") +
+    (href ? " transition-shadow hover:shadow-medium" : "");
   if (href) {
     return (
       <Link href={href} className={className}>
@@ -241,7 +241,7 @@ export function NavRow({
       <button
         type="button"
         onClick={onClick}
-        className={`${className} w-full text-left transition-shadow hover:shadow-[0_8px_20px_rgba(42,33,27,0.12)]`}
+        className={`${className} w-full text-left transition-shadow hover:shadow-medium`}
       >
         {inner}
       </button>
@@ -264,14 +264,14 @@ export function Stat({
 }) {
   return (
     <span className="flex flex-col gap-1">
-      <span className="text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-ink-secondary">
+      <span className="text-headline font-semibold text-ink">
         {label}
       </span>
       <span
         className={
           small
-            ? "text-xl font-medium leading-[26px] tracking-[-0.4px] text-ink"
-            : "text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink"
+            ? "text-title-3 font-semibold text-ink"
+            : "text-title-2 font-semibold text-ink"
         }
       >
         {value}
@@ -280,11 +280,9 @@ export function Stat({
   );
 }
 
-/** Filter chip (24:xx): h-32, px-12, radius full, 13px. The active
- * filter is the ink chip (per the Figma Chip doc: "Active is the ink
- * filter chip" — the peach/terracotta style is for answer chips, not
- * filters). The e screens (3e, 4e, 7e) all draw the active filter in
- * ink; the L builds used peach, corrected here. */
+/** Filter chip — DS Chip: 36 pill, Subheadline; selected is
+ * tinted glass with the tint label (Lucas's readability fix,
+ * 2026-12-12), unselected is the fill colour. */
 export function FilterChip({
   label,
   selected,
@@ -299,10 +297,10 @@ export function FilterChip({
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={`flex h-8 shrink-0 items-center justify-center rounded-full border px-3 text-[13px] leading-[18px] ${
+      className={`flex h-9 shrink-0 items-center justify-center rounded-full px-4 text-subheadline ${
         selected
-          ? "border-ink bg-ink font-medium text-white"
-          : "border-line bg-white text-ink hover:border-ink hover:bg-surface"
+          ? "glass-tinted glass-chip font-semibold text-accent"
+          : "bg-fill text-ink transition-colors hover:bg-line"
       }`}
     >
       {label}
@@ -340,7 +338,7 @@ export function Notice({
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p
-          className={`text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] ${
+          className={`text-footnote font-medium ${
             isSuccess ? "text-[#3d5320]" : "text-[#7a5408]"
           }`}
         >
@@ -428,13 +426,13 @@ export function Toggle({
         if (onCheckedChange) onCheckedChange(!on);
         else setInternal((v) => !v);
       }}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
-        on ? "bg-[#4f6b2e]" : "bg-[#ddd3c6]"
+      className={`relative h-9 w-[60px] shrink-0 rounded-full transition-colors disabled:opacity-60 ${
+        on ? "bg-success" : "bg-fill"
       }`}
     >
       <span
-        className={`absolute top-[2px] h-6 w-6 rounded-full bg-white shadow-[0_3px_4px_rgba(42,33,27,0.16)] transition-all ${
-          on ? "left-[22px]" : "left-[2px]"
+        className={`absolute top-[2px] h-8 w-8 rounded-full bg-white shadow-[0_3px_4px_rgba(42,33,27,0.16)] transition-all ${
+          on ? "left-[26px]" : "left-[2px]"
         }`}
       />
     </button>
@@ -442,8 +440,9 @@ export function Toggle({
 }
 
 /**
- * Setting row (57:1404): bg surface, radius 20, px-16, py-12, gap 12;
- * title 15px Medium, sub 13px secondary, toggle on the right.
+ * Setting row — DS ListCell like NavRow (solid white, radius
+ * 16, min-height 56, Shadow/Small): title Body, sub
+ * Subheadline tertiary, toggle on the right.
  */
 export function SettingRow({
   title,
@@ -461,14 +460,10 @@ export function SettingRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-[15px] font-medium leading-5 text-ink">
-          {title}
-        </span>
-        <span className="text-[13px] leading-[18px] text-ink-secondary">
-          {sub}
-        </span>
+    <div className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-2 shadow-small">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-body text-ink">{title}</span>
+        <span className="text-subheadline text-ink-tertiary">{sub}</span>
       </span>
       <Toggle
         label={title}

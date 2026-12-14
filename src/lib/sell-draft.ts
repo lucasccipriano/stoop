@@ -419,7 +419,10 @@ export function draftFromListing(l: Listing): SellDraft {
   };
 }
 
-/** Downscale an uploaded image to a data URL (max 1200px, JPEG). */
+/** Downscale an uploaded image to a data URL (max 1024px,
+ * JPEG 0.8 — kept small because local listings embed the
+ * data URLs in localStorage until the Supabase sync swaps
+ * them for hosted URLs; Lucas, 2026-12-12 quota crash). */
 export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -428,7 +431,7 @@ export function fileToDataUrl(file: File): Promise<string> {
       const img = new Image();
       img.onerror = () => reject(new Error("Could not read that photo."));
       img.onload = () => {
-        const max = 1200;
+        const max = 1024;
         const scale = Math.min(1, max / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
@@ -439,7 +442,7 @@ export function fileToDataUrl(file: File): Promise<string> {
           return;
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
       };
       img.src = reader.result as string;
     };

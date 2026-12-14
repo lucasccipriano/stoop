@@ -4,10 +4,9 @@ import { useFavorites } from "@/context/FavoritesContext";
 import { HeartIcon } from "@/components/icons";
 
 /**
- * Save button from the See all screen (3a): 44px white circle with a
- * 20px heart — outline ink when unsaved, filled terracotta when saved.
- * Figma has no save button on the Detail screen (2b/3b); saving happens
- * from Home / See all, and Picks lists what was saved.
+ * Save button (DS 3.0 ListingCard): a 32px white circle with the
+ * heart, carried on a 44px hit area (the DS minimum target).
+ * Outline ink when unsaved, filled terracotta when saved.
  */
 export default function FavoriteButton({
   listingId,
@@ -32,12 +31,14 @@ export default function FavoriteButton({
           ? `Remove "${listingTitle}" from your picks`
           : `Save "${listingTitle}" to your picks`
       }
-      className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm transition-transform hover:scale-105 hover:bg-surface"
+      className="flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-105"
     >
-      <HeartIcon
-        filled={active}
-        className={`h-5 w-5 ${active ? "text-accent" : "text-ink"}`}
-      />
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm">
+        <HeartIcon
+          filled={active}
+          className={`h-[18px] w-[18px] ${active ? "text-accent" : "text-ink"}`}
+        />
+      </span>
     </button>
   );
 }

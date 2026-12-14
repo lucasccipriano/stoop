@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
@@ -10,7 +10,7 @@ import { useAllListings } from "@/lib/user-listings";
 import { formatPrice } from "@/lib/format";
 import { replyForListing } from "@/lib/boxie";
 import { loadLastSeen, useIsOnline } from "@/lib/presence";
-import { anchorDebug, useBottomAnchor } from "@/lib/use-bottom-anchor";
+import { useBottomAnchor } from "@/lib/use-bottom-anchor";
 import { postOfferVerdict } from "@/lib/offers";
 import { pickupChipsForListing } from "@/lib/sell-draft";
 import type { Listing } from "@/data/listings";
@@ -407,7 +407,7 @@ export default function RealChatThread({
         </p>
         <Link
           href="/mensagens"
-          className="mx-auto mt-4 flex h-12 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-white"
+          className="bg-ink transition-colors hover:bg-ink/90 mx-auto mt-4 flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
         >
           {t("chat.backToChats")}
         </Link>
@@ -465,7 +465,7 @@ export default function RealChatThread({
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col px-4">
       {/* Top bar (same layout as the demo thread) */}
-      <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+      <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
         <Link
           href="/mensagens"
           aria-label={t("convo.back")}
@@ -480,21 +480,21 @@ export default function RealChatThread({
           {otherInitial}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold leading-5 text-ink">
+          <span className="block truncate text-headline font-semibold text-ink">
             {otherName || "—"}
           </span>
           {presence ? (
-            <span className="flex items-center gap-1.5 text-xs leading-4 text-ink-secondary">
+            <span className="flex items-center gap-1.5 text-subheadline text-ink-secondary">
               {presence.online && (
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 shrink-0 rounded-full bg-[#4f6b2e]"
+                  className="h-2 w-2 shrink-0 rounded-full bg-success"
                 />
               )}
               <span className="truncate">{presence.text}</span>
             </span>
           ) : (
-            <span className="block truncate text-xs leading-4 text-ink-secondary">
+            <span className="block truncate text-subheadline text-ink-secondary">
               {conversation.listing_title}
             </span>
           )}
@@ -513,7 +513,7 @@ export default function RealChatThread({
           "Reserve now", as drawn — except "Make an offer",
           which disappears when the seller does not accept
           offers (Lucas, 2026-12-11). */}
-      <div className="mt-4 rounded-[28px] border border-line-focus px-4 py-3">
+      <div className="mt-4 rounded-2xl bg-surface px-4 py-3">
         <Link
           href={`/anuncio/${conversation.listing_id}`}
           className="flex items-center gap-3"
@@ -524,17 +524,17 @@ export default function RealChatThread({
               alt=""
               width={128}
               height={128}
-              className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+              className="h-16 w-16 shrink-0 rounded-[12px] object-cover"
             />
           ) : (
-            <span className="h-16 w-16 shrink-0 rounded-2xl bg-tile-blush" />
+            <span className="h-16 w-16 shrink-0 rounded-[12px] bg-tile-blush" />
           )}
           <div className="min-w-0">
-            <p className="truncate text-sm leading-[22px] tracking-[-0.28px] text-ink">
+            <p className="truncate text-subheadline font-semibold text-ink">
               {conversation.listing_title}
             </p>
             {price && activeListing && (
-              <p className="mt-1 text-sm leading-5 text-ink-secondary">
+              <p className="mt-1 text-subheadline text-ink-secondary">
                 {price} · {activeListing.status}
               </p>
             )}
@@ -548,7 +548,7 @@ export default function RealChatThread({
                 onClick={async () => {
                   if (await ensureListing()) setShowOffer(true);
                 }}
-                className="flex-1 rounded-full bg-surface px-4 py-2 text-sm font-semibold tracking-[-0.28px] text-ink hover:bg-line-subtle"
+                className="glass-regular flex h-[50px] flex-1 items-center justify-center rounded-full px-4 text-subheadline font-semibold text-ink"
               >
                 {t("detail.makeOffer")}
               </button>
@@ -556,7 +556,7 @@ export default function RealChatThread({
             <button
               type="button"
               onClick={handleReserve}
-              className="flex-1 rounded-full bg-ink px-4 py-2 text-sm font-semibold tracking-[-0.28px] text-white hover:bg-ink/90"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-4 text-subheadline font-semibold text-white"
             >
               {t("convo.reserve")}
             </button>
@@ -610,16 +610,20 @@ export default function RealChatThread({
                     // is open types out (Lucas, 2026-12-11);
                     // history renders in full. TypingMessage
                     // keeps itself in view while it grows.
+                    // Boxie's replies are NOT speech bubbles
+                    // (Lucas, 2026-12-12): bare text beside the
+                    // mark, like Boxie everywhere else — only the
+                    // two people get bubbles.
                     return typedIds.has(m.id) ? (
                       <TypingMessage
                         key={m.id}
                         text={text}
-                        className="max-w-[280px] whitespace-pre-line text-sm leading-5 text-ink"
+                        className="max-w-[280px] whitespace-pre-line text-subheadline text-ink"
                       />
                     ) : (
                       <p
                         key={m.id}
-                        className="max-w-[280px] whitespace-pre-line text-sm leading-5 text-ink"
+                        className="max-w-[280px] whitespace-pre-line text-subheadline text-ink"
                       >
                         {text}
                       </p>
@@ -638,7 +642,7 @@ export default function RealChatThread({
                 {group.items.map((m) => (
                   <p
                     key={m.id}
-                    className="max-w-[280px] rounded-[20px] rounded-br-[4px] bg-surface px-4 py-2 text-sm leading-5 text-ink"
+                    className="max-w-[280px] rounded-[18px] bg-accent px-3 py-3 text-subheadline text-white"
                   >
                     {m.body}
                   </p>
@@ -661,7 +665,7 @@ export default function RealChatThread({
                 {group.items.map((m) => (
                   <p
                     key={m.id}
-                    className="max-w-[280px] rounded-[20px] bg-tile-peach px-4 py-2 text-sm leading-5 text-ink"
+                    className="max-w-[280px] rounded-[18px] bg-fill px-3 py-3 text-subheadline text-ink"
                   >
                     {m.body}
                   </p>
@@ -699,8 +703,8 @@ export default function RealChatThread({
                       }
                       className={
                         active
-                          ? "h-8 rounded-full bg-ink px-3 text-[13px] font-medium text-white hover:bg-ink/90"
-                          : "h-9 rounded-full border border-line bg-transparent px-3 text-[13px] text-ink hover:border-ink hover:bg-surface"
+                          ? "h-9 rounded-full bg-accent px-4 text-subheadline font-semibold text-white transition-colors hover:bg-accent-pressed"
+                          : "h-9 rounded-full bg-fill px-4 text-subheadline text-ink transition-colors hover:bg-line"
                       }
                     >
                       {chip}
@@ -715,8 +719,8 @@ export default function RealChatThread({
               disabled={selectedSlots.length === 0}
               className={
                 selectedSlots.length === 0
-                  ? "h-12 w-full rounded-full bg-line-subtle text-sm font-semibold text-ink-disabled"
-                  : "h-12 w-full rounded-full bg-tile-olive text-sm font-semibold text-white hover:opacity-90"
+                  ? "h-[50px] w-full rounded-full bg-fill text-body font-semibold text-ink-tertiary"
+                  : "bg-ink transition-colors hover:bg-ink/90 h-[50px] w-full rounded-full text-body font-semibold text-white"
               }
             >
               {t("convo.confirm")}
@@ -747,28 +751,6 @@ export default function RealChatThread({
         />
       </div>
 
-      <AnchorDebugOverlay />
-    </div>
-  );
-}
-
-/**
- * TEMP-DEBUG (2026-12-11): live scroll metrics + the anchor
- * hook's counters, shown while the bottom-anchoring failure is
- * diagnosed on device. Removed once the follow is verified.
- */
-function AnchorDebugOverlay() {
-  const [, force] = useReducer((x: number) => x + 1, 0);
-  useEffect(() => {
-    const id = setInterval(force, 300);
-    return () => clearInterval(id);
-  }, []);
-  if (typeof window === "undefined") return null;
-  const el = document.documentElement;
-  const max = el.scrollHeight - window.innerHeight;
-  return (
-    <div className="fixed left-2 top-16 z-[60] whitespace-pre rounded bg-black/80 px-2 py-1 font-mono text-[10px] leading-4 text-green-400">
-      {`y=${Math.round(window.scrollY)} max=${Math.round(max)} dist=${Math.round(max - window.scrollY)}\nstick=${anchorDebug.stick} follows=${anchorDebug.follows}(${anchorDebug.lastBehavior}) ro=${anchorDebug.roJumps} sev=${anchorDebug.scrollEvents}`}
     </div>
   );
 }

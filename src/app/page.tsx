@@ -111,14 +111,14 @@ export default function Home() {
         <Link
           href="/"
           aria-label={t("home.ariaHome")}
-          className="text-sm font-bold uppercase tracking-[0.22em] text-ink"
+          className="text-subheadline font-bold uppercase text-ink"
         >
           Stoop.
         </Link>
         <Link
           href="/explorar"
           aria-label={t("home.ariaLocation", { name: locationName })}
-          className="flex items-center gap-1.5 text-xs leading-4 text-ink-secondary hover:text-ink hover:underline"
+          className="flex items-center gap-1.5 text-subheadline text-ink-secondary hover:text-ink hover:underline"
         >
           <span className="relative flex h-3 w-3" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full rounded-full bg-tile-lime opacity-75" />
@@ -135,7 +135,7 @@ export default function Home() {
 
       {/* Heading (84–188) */}
       <div className="flex items-start justify-between px-0 pb-4 pt-6">
-        <h1 className="text-4xl font-semibold leading-[0.9] tracking-[-0.9px] text-ink">
+        <h1 className="text-large-title font-bold text-ink">
           {t("home.heading1")} <br />
           <span className="text-accent">{t("home.heading2")}</span>
         </h1>
@@ -163,20 +163,21 @@ export default function Home() {
         <HomeComposer />
       </div>
 
-      {/* Finds mosaic (252–) — single container, radius 24.
-          Mosaic rows (1a): three equal columns of 116.67px
-          (358px content - 2× 4px gaps, divided by 3); tiles
-          inside have straight corners. */}
+      {/* Finds mosaic — Replica geometry (DS 3.0): tiles
+          114×150 at the 358px column (three equal columns,
+          8px column gaps), 16px row gaps, radius 16 per tile.
+          Wider viewports keep the equal columns; the height
+          stays 150. */}
       <section aria-label={t("home.mosaicLabel")} className="mt-6">
         {mosaicListings.length === 0 ? (
           <p className="py-16 text-center text-sm leading-5 text-ink-secondary">
             {t("home.noListings")}
           </p>
         ) : (
-          <div className="flex flex-col gap-1 overflow-hidden rounded-3xl">
+          <div className="flex flex-col gap-4">
             {rows.map((row, i) =>
               row.length === 0 ? null : (
-                <div key={i} className="flex h-[165px] gap-1">
+                <div key={i} className="flex h-[150px] gap-2">
                   {row.map((listing, j) => (
                     <MosaicTile
                       key={listing.id}
@@ -189,7 +190,7 @@ export default function Home() {
               ),
             )}
             {/* Row 4: the next two tiles + the "See all" promo */}
-            <div className="flex h-[165px] gap-1">
+            <div className="flex h-[150px] gap-2">
               {row4.map((listing) => (
                 <MosaicTile
                   key={listing.id}
@@ -199,7 +200,7 @@ export default function Home() {
               ))}
               <Link
                 href="/explorar"
-                className="flex h-full min-w-0 flex-1 flex-col justify-end bg-tile-olive p-3"
+                className="flex h-full min-w-0 flex-1 flex-col justify-end rounded-2xl bg-tile-olive p-3"
               >
                 <span className="text-lg font-medium leading-6 text-white hover:underline">
                   {t("home.seeAll")}

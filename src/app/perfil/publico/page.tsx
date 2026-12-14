@@ -128,7 +128,7 @@ export default function PerfilPublicoPage() {
               className="h-[72px] w-[72px] rounded-full object-cover"
             />
           )}
-          <h2 className="flex items-center gap-1 text-[28px] font-medium leading-8 tracking-[-0.7px] text-ink">
+          <h2 className="flex items-center gap-1 text-title-1 font-semibold text-ink">
             {displayName}
             <VerifiedBadgeIcon className="h-4 w-4 shrink-0" />
           </h2>
@@ -169,7 +169,7 @@ export default function PerfilPublicoPage() {
 
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-medium leading-[26px] tracking-[-0.4px] text-ink">
+            <h2 className="text-title-3 font-semibold text-ink">
               {t("publico.reviewsTitle")}
             </h2>
             {!user && (
@@ -220,13 +220,13 @@ export default function PerfilPublicoPage() {
         <div className="mx-auto flex max-w-[560px] gap-2 px-5 pb-7 pt-2">
           <button
             type="button"
-            className="flex h-14 shrink-0 items-center justify-center rounded-full border border-line px-6 text-base font-semibold text-ink hover:bg-surface"
+            className="glass-regular flex h-[50px] shrink-0 items-center justify-center rounded-full px-5 text-body font-semibold text-ink"
           >
             {t("publico.share")}
           </button>
           <Link
             href="/perfil/editar"
-            className="flex h-14 flex-1 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+            className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-white"
           >
             {t("publico.edit")}
           </Link>

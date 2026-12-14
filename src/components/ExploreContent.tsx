@@ -112,7 +112,7 @@ export default function ExploreContent({ rangeKm }: { rangeKm: number }) {
             2026-12-11) — same fix as the composers: the global
             :focus-visible outline is killed for this input in
             globals.css. */}
-        <div className="explore-search flex h-[54px] items-center gap-2 rounded-full border border-transparent bg-surface px-4 focus-within:border-accent">
+        <div className="explore-search glass-regular flex h-11 items-center gap-2 rounded-full border border-transparent px-3 focus-within:border-accent">
           <SparklesIcon className="h-[18px] w-[18px] shrink-0 text-accent" />
           <label htmlFor="explorar-pesquisa" className="sr-only">
             {t("explore.searchLabel")}
@@ -124,7 +124,7 @@ export default function ExploreContent({ rangeKm }: { rangeKm: number }) {
             onChange={(e) => setValue(e.target.value)}
             placeholder={t("explore.searchPlaceholder")}
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent text-[15px] leading-[22px] text-ink placeholder:text-ink-tertiary focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-body text-ink placeholder:text-ink-tertiary focus:outline-none"
           />
         </div>
       </form>
@@ -145,8 +145,8 @@ export default function ExploreContent({ rangeKm }: { rangeKm: number }) {
                 aria-current={active ? "true" : undefined}
                 className={
                   active
-                    ? "inline-block h-8 rounded-full bg-ink px-3 text-[13px] font-medium leading-8 text-white hover:bg-ink/90"
-                    : "inline-block h-8 rounded-full border border-line bg-transparent px-3 text-[13px] leading-8 text-ink hover:border-ink hover:bg-surface"
+                    ? "glass-tinted glass-chip inline-block h-9 rounded-full px-4 text-subheadline font-semibold leading-9 text-accent"
+                    : "inline-block h-9 rounded-full bg-fill px-4 text-subheadline leading-9 text-ink transition-colors hover:bg-line"
                 }
               >
                 {chip === "All"
@@ -169,13 +169,13 @@ export default function ExploreContent({ rangeKm }: { rangeKm: number }) {
       </p>
       {results.length === 0 ? (
         <div className="mt-8 rounded-3xl border border-line bg-white p-8 text-center">
-          <p className="text-lg font-semibold">{t("explore.nothingFound")}</p>
-          <p className="mt-2 text-sm text-ink-secondary">
+          <p className="text-title-3 font-semibold text-ink">{t("explore.nothingFound")}</p>
+          <p className="mt-2 text-subheadline text-ink-secondary">
             {t("explore.tryAnother")}
           </p>
           <Link
             href="/explorar"
-            className="mt-4 inline-block rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90"
+            className="bg-ink transition-colors hover:bg-ink/90 mt-4 inline-flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
           >
             {t("explore.seeAllFinds")}
           </Link>

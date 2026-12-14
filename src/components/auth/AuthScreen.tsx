@@ -34,7 +34,7 @@ export function AuthScreen({
 }) {
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-[560px] flex-col px-5">
-      <header className="relative flex h-14 shrink-0 items-center">
+      <header className="glass-regular glass-bar sticky top-0 z-30 -mx-5 flex h-14 shrink-0 items-center px-5">
         <button
           type="button"
           onClick={onClose}
@@ -44,7 +44,7 @@ export function AuthScreen({
           <XIcon className="h-5 w-5" />
         </button>
         {title && (
-          <h2 className="pointer-events-none absolute inset-x-0 text-center text-[15px] font-semibold leading-5 text-ink">
+          <h2 className="pointer-events-none absolute inset-x-0 text-center text-headline font-semibold text-ink">
             {title}
           </h2>
         )}
@@ -53,7 +53,7 @@ export function AuthScreen({
       <div className="flex flex-1 flex-col">
         <div className="flex flex-col items-center pt-7">
           <BoxieMark size={96} />
-          <h1 className="mt-6 text-center text-2xl font-medium leading-[30px] tracking-[-0.48px] text-ink">
+          <h1 className="mt-6 text-center text-title-2 font-semibold text-ink">
             {heading}
           </h1>
           {sub && (
@@ -90,7 +90,7 @@ export function AuthPrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="flex h-14 w-full items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
+      className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] w-full items-center justify-center rounded-full px-5 text-body font-semibold text-white disabled:opacity-40"
     >
       {children}
     </button>
@@ -110,7 +110,7 @@ export function AuthSecondaryButton({
     <button
       type={type}
       onClick={onClick}
-      className="flex h-14 w-full items-center justify-center rounded-full border border-line bg-white px-6 text-base font-semibold text-ink hover:bg-surface"
+      className="glass-regular flex h-[50px] w-full items-center justify-center rounded-full px-5 text-body font-semibold text-ink"
     >
       {children}
     </button>
@@ -118,8 +118,9 @@ export function AuthSecondaryButton({
 }
 
 /**
- * Field (HF/Campo, 57:1437): 12px secondary label, 52px surface box,
- * 16px radius, 16px side padding, 15px text / tertiary placeholder.
+ * Field (DS 3.0 TextField): 56px white box, radius 12, 1px
+ * separator border, the label inside at the top (Footnote,
+ * tertiary, 15px inset) and the value below it (Body).
  */
 export function AuthField({
   label,
@@ -138,17 +139,21 @@ export function AuthField({
   const isPassword = inputProps.type === "password";
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-xs leading-4 text-ink-secondary">{label}</span>
       <span
-        className={`auth-field flex h-[52px] items-center rounded-2xl border bg-surface pl-4 focus-within:border-accent ${
-          isPassword ? "pr-2" : "pr-4"
-        } ${error ? "border-[#c0392b]" : "border-line"}`}
+        className={`auth-field flex h-14 items-center rounded-[12px] border bg-white pl-[15px] focus-within:border-accent ${
+          isPassword ? "pr-2" : "pr-[15px]"
+        } ${error ? "border-destructive" : "border-line"}`}
       >
-        <input
-          {...inputProps}
-          type={isPassword && showPassword ? "text" : inputProps.type}
-          className="min-w-0 flex-1 bg-transparent text-[15px] leading-[22px] text-ink outline-none placeholder:text-ink-tertiary"
-        />
+        <span className="flex min-w-0 flex-1 flex-col justify-center">
+          <span className="text-footnote leading-[18px] text-ink-tertiary">
+            {label}
+          </span>
+          <input
+            {...inputProps}
+            type={isPassword && showPassword ? "text" : inputProps.type}
+            className="min-w-0 bg-transparent text-body text-ink outline-none placeholder:text-ink-tertiary"
+          />
+        </span>
         {isPassword && (
           <button
             type="button"
@@ -158,7 +163,7 @@ export function AuthField({
             aria-pressed={showPassword}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setShowPassword((v) => !v)}
-            className="flex h-10 w-5 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-line-subtle hover:text-ink"
+            className="flex h-11 w-5 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-fill hover:text-ink"
           >
             {showPassword ? (
               <EyeSlashIcon className="h-5 w-5" />
@@ -169,9 +174,7 @@ export function AuthField({
         )}
       </span>
       {error && (
-        <span className="text-[13px] leading-[18px] text-[#c0392b]">
-          {error}
-        </span>
+        <span className="text-footnote text-destructive">{error}</span>
       )}
     </label>
   );

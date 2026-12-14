@@ -4804,3 +4804,718 @@ its centred 358px wrapper — a different pattern, untouched.
   prompt → switch stays on and the Explore distances use
   the new position; deny the prompt → switch stays off
   with the error line.
+
+## DS 3.0 (Apple HIG) adaptation — foundation (2026-12-12, `ui` branch)
+
+Lucas asked to adapt the app's visuals to Design System 3.0
+(Figma P0Rg7IvonK03rUkLGRcdUX) on the `ui` branch. Full read
+of the DS (137 variables, 22 components, Replica screens) and
+the token mapping live in `ds3-mapping.md` at the project root.
+
+Foundation applied in globals.css + layout.tsx:
+- Colours: label #1C1B1A, secondaryLabel #484644,
+  tertiaryLabel/placeholder #797674, tint #C8552F (was
+  #C4552E), tintPressed #B84A2B, terracotta 050 #FBEEE8 /
+  100 #F7E3D9, secondarySystemBackground #F7F5F2, separator
+  #C7C3C0 (one separator — line/line-subtle/line-focus all
+  point to it), success #34C759 (Apple green, was olive
+  #4F6B2E), warning #FF9500, destructive #FF3B30,
+  link #007AFF. Legacy brand/ink-muted aliases re-pointed.
+- Type: DM Sans removed (next/font gone from layout.tsx);
+  --font-sans is the SF Pro system stack (SF is not licensed
+  for web embedding; the stack renders real SF on Apple
+  devices). Dynamic Type scale added as text tokens
+  (large-title 34/41/-0.4 … caption-2 11/13/+0.1), plus the
+  radius scale and the three DS shadows as tokens.
+- Kept, no DS 3.0 equivalent: tile palette, info-bg,
+  success-bg, tag-ai (the Replica mosaic reuses the tile
+  hexes raw).
+
+Calls made under Lucas's standing rules, flagged to him:
+Dark mode NOT adopted yet (DS specifies it; the app stays
+Light-only until he says). space/12 and space/20 adopted as
+DS-sanctioned exceptions (multiples of 4; rounding them
+would break 1:1 with the DS he chose). The Alert body stays
+at the 14px rule, not the DS's 13pt footnote. The DS's
+disabled-button drawing (white on #EDEAE7, ~1.2:1) is a slip
+— the app will use tertiary text there. Next batches:
+components (button 50h, field 56h, composer 52, tab bar 83,
+chips 36, sheet r20…), then screens against the Replicas.
+
+## DS 3.0 adaptation — components (2026-12-12, `ui` branch)
+
+Second batch, specs from ds3-mapping.md §2. New token:
+--color-fill #EDEAE7 (warmgray/100 — gray button, unselected
+chip, other-side bubble, search field, segmented track).
+
+- TabBar (BottomNav): DS pattern — 83px total (6 + 56 tab +
+  21 indicator zone), five LABELLED tabs (icon 24 + Caption 2),
+  selected = terracotta/050 pill r16 + tint semibold label,
+  unselected tertiary. The Sell ink circle is gone — Sell is a
+  normal tab, as drawn. Unread badge stays (tint, on the icon).
+- Composer: 52 high, separator border, input is Body 17,
+  send = 32px tint circle on a 44px hit area; conversation
+  variant = 32px fill circle with the right arrow. Attach and
+  mic stay (DS draws neither — app flows use them).
+- Buttons (auth): primary = Button/Filled (50, r12, tint,
+  Body Semibold; was 56 pill ink), secondary = Button/Gray
+  (50, r12, fill #EDEAE7, no border).
+- TextField (AuthField): DS pattern — 56 white box, r12,
+  separator border, label INSIDE (Footnote tertiary, 15px
+  inset), value Body below it. Eye toggle kept (8px from the
+  right, Lucas's rule). Errors use destructive #FF3B30.
+- ListingCard: photo 150 (was 190), card radius 16, save
+  button 32px circle on a 44px hit area at 12px inset; text
+  reordered to the DS: price Body Semibold, title
+  Subheadline, meta "place · distance" Footnote tertiary.
+  MosaicTile untouched (Home is the screens batch; the Replica
+  price-label treatment is still to settle there).
+- Sheets (OfferSheet, DeleteConfirmSheet): top radius 20,
+  grabber 36×5 separator, NO X button (backdrop dismisses),
+  titles Title 3 Semibold. Offer options are now full-width
+  52px rows (selected terracotta/050, unselected grouped
+  fill; label left, amount right) instead of the 3-column
+  cards; CTA = Button/Filled, disabled = fill + tertiary
+  text. Delete: Cancel = Button/Gray, Delete =
+  Button/Destructive (system red replaces terracotta).
+- Chat (real thread + João demo): bubbles r18, padding 12,
+  Subheadline 15 — mine = tint with white text (was surface
+  gray; the small tail corner is dropped), other = fill
+  #EDEAE7 (was tile-peach), Boxie gets the other-bubble (was
+  bare text next to the mark; /boxie and the sell chat keep
+  their bare-text design — the DS bubble belongs to the
+  messaging threads). Item card: radius 16 grouped fill, no
+  border; its buttons are Tinted/Filled at 44px. Pickup
+  chips = DS chips (36, selected tint/white semibold,
+  unselected fill); Confirm = Button/Filled (olive gone).
+  Thread header: name Headline, presence Subheadline; the
+  online dot now uses the success token (was a hardcoded
+  olive hex). Demo slot chips follow the same pattern
+  (confirmed state = tinted soft).
+- Explore: SearchField = DS (44, fill bg, r12, Body);
+  filter chips = DS chips.
+- Switches (SellReview Toggle, perfil settings switch):
+  DS geometry 60×36, knob 32, on = success green (both had
+  hardcoded olive greens), off = fill.
+- Sell-flow chips: Chip and SuggestionChip follow the DS
+  chip pattern (selected tint/white; suggestion selected =
+  tinted soft with tint text, peach gone). TimeChip (44px
+  slot buttons) left for the screens batch.
+
+Not in this batch (screens batch): Home mosaic geometry and
+price label, screen-level titles/nav bars, detail/preview
+sheets and footers, settings rows, inbox ListCells, the
+SegmentedControl pattern (language), TimeChip.
+
+## DS 3.0 adaptation — section headers / text pass (2026-12-12)
+
+Lucas (screenshot of sell step 2): the section titles must
+follow Apple's pattern too. The app used web-style overlines
+everywhere — 10–11px, semibold, UPPERCASE, tracking 1–1.2px
+("CONDITION", "QUICK CHECK"). iOS section headers are
+Footnote (13) in the secondary label colour, sentence case,
+no tracking. All 25 occurrences converted to
+text-footnote + secondary (coloured notice eyebrows keep
+their colour as Footnote Medium): SellReview (11), SellPreview
+(4), ListingDetail (3), perfil _components (3, incl. the
+shared Overline component), doar (2), notificacoes (1),
+Notice (1), SellPhotos error label (1). The auth Notice's
+hardcoded reds/blues also moved to the DS tokens
+(destructive / link). Kept on purpose: the Home wordmark
+"STOOP." (a logo, not a label). Screen titles and the rest of
+the type-scale pass stay with the screens batch.
+
+## Pickup map — Google Maps when a key is set (2026-12-12)
+
+Lucas asked whether the listing's pickup map could be Google
+Maps and approved creating a Google Cloud key himself.
+PickupMap now renders Google Maps (Maps JavaScript API,
+loaded at runtime, no new dependency) when
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set in .env.local, and
+falls back to the keyless Leaflet + Esri map when it is not —
+or if the Google script or key fails (gm_authFailure is
+hooked) — so the card never breaks. Same drawing either way:
+centre on the listing coordinates, zoom 15, 500 m terracotta
+circle, no pin, no default UI, scroll-wheel zoom off (Google
+gestureHandling "greedy" for Leaflet drag parity). Applies to
+all three PickupMap uses: ListingDetail, SellPreview, doar.
+NearbyUsersMap stays Leaflet (not asked). Lucas's part:
+create the key in Google Cloud Console (billing enabled,
+Maps JavaScript API on, key restricted to localhost:3002 +
+the production domain and to that API), paste it into
+.env.local and restart the dev server. The key is a
+NEXT_PUBLIC var — visible in the browser by design; the
+referrer restriction is what protects it. Google pricing
+(verified 2026-12-10): 10,000 free Dynamic Maps loads/month,
+then $7/1,000, no hard stop by default.
+
+## Boxie welcome — the 3 options must clear the composer (2026-12-12)
+
+Lucas, testing on his phone (screenshot of /publicar): the
+third welcome option ("Give something away") sat half-hidden
+behind the floating composer. Cause, in both copies of the
+welcome (SellChat and /boxie): the picker had a fixed
+mt-[140px] spacer and NO bottom padding, so on shorter
+viewports the rows ran under the 52px pill at bottom-6 and
+could not even be scrolled clear. Fix in both files: the
+picker wrapper is now mt-auto + pt-10 + pb-24 — the gap
+above the rows is flexible, the rows pin fully above the
+composer, and pb-24 (the thread's own clearance) keeps them
+clear when the page does scroll. Deviation flagged to Lucas:
+on tall screens the greeting-to-options gap is no longer
+exactly Figma's 140px — it grows/shrinks with the viewport;
+the alternative (fixed 140px) is what hid the third option.
+
+## Donate — charity shops are a real directory now (2026-12-12)
+
+Lucas (screenshot of /doar's Charity shops step): research
+real nearby places that accept used-furniture donations.
+The two Figma placeholders (Loja Solidária Arroios, Cáritas
+Lisboa) are replaced in src/lib/donate.ts by four verified
+organisations, each checked on 2026-12-12 against its own
+site/listing: Espaço do B.E.M. — Marvila (ACRAS social store,
+Av. João Paulo II 562 — takes furniture in good condition,
+drop-off; ~0.5 km from Lucas's map area), Banco de Bens
+Doados / ENTRAJUDA (Alcântara warehouse; collects or takes
+delivery, phone first), Remar — Loja Solidária, Benfica
+(collects, evaluated per request) and Associação Betel
+(free collection; anchored to its Barreiro shop). Entries
+now carry coordinates, address, phone and website;
+charityShopsNear() recomputes the straight-line distance
+from the donor's profile location (the same coordinates as
+the step's map) and sorts by it — the page calls it instead
+of mapping CHARITY_SHOPS raw; the stored distanceKm is the
+Lisbon-centre fallback. Checked and deliberately left out:
+AMI Porta Amiga Olaias/Chelas (closer, but their official
+ReuseMap listings take clothes and books, not furniture)
+and Cáritas Lisboa (head office, not a drop-off point).
+Production path, when wanted: a Places-API lookup at
+runtime instead of this curated list.
+
+## Boxie replies in chat are not speech bubbles (2026-12-12)
+
+Lucas (screenshot of the day-pick confirmation in the real
+thread): "quando for resposta do chat, nao precisa estar no
+balao de fala". Boxie's messages in a conversation thread —
+data answers, offer verdicts, pickup prompts and the
+day-pick notice — now render as bare text beside the Boxie
+mark, with no bubble background, exactly how Boxie already
+speaks in /boxie and the sell chat. Only the two people's
+own messages keep bubbles (mine accent, theirs fill).
+Applied in both threads: RealChatThread and the João demo
+(mensagens/[id]). This reverses the DS 3.0 components batch,
+which had put Boxie into the fill bubble; Lucas's call wins.
+The typing effect on arriving Boxie replies is unchanged.
+
+## TEMP-DEBUG anchor overlay removed (2026-12-12)
+
+Lucas (screenshot of the metrics label in the real thread):
+"remove isso". The AnchorDebugOverlay component, its usage
+and its imports are out of RealChatThread. The anchorDebug
+counters stay in use-bottom-anchor.ts and the /anchor-test
+page stays for now — they are invisible in the product and
+the anchoring follow is still not proven; removing them is
+a separate call.
+
+## Camera fallback — the phone's own camera over HTTP (2026-12-12)
+
+Lucas, testing on the phone over the hotspot/LAN address:
+"nao estou conseguindo tirar foto com a camera durante o
+fluxo de publicação". Root cause: the in-app camera uses
+getUserMedia, which only exists in secure contexts (HTTPS
+or localhost); over plain HTTP navigator.mediaDevices is
+undefined — the same family as the crypto.randomUUID
+failure fixed earlier today. The sell flow dead-ended on
+the noCamera error inside the dialog; doar/boxie fell back
+to the gallery picker instead of a camera. Fix, in the
+shared PhotoAttachCard plus the three parents (SellPhotos,
+doar, boxie): the card now also carries a native capture
+input (capture="environment"); when getUserMedia is
+unavailable, "Take photo" — in the card and in the
+ActionTray — opens the phone's own camera, which works in
+any context; when the in-app camera exists but fails, the
+parents' catch falls back to the same capture input. The
+in-app camera stays the primary path on localhost/HTTPS.
+
+## DS 3.0 adaptation — Liquid Glass (2026-12-12, `ui` branch)
+
+Lucas approved applying Liquid Glass (iOS 26) to the app too,
+after the DS itself was updated in Figma (see the Glass
+collection; full read in ds3-glass-mapping.md). CSS per the
+mapping's translation table: .glass-regular / -clear /
+-prominent / -tinted classes in globals.css (translucent fill
++ backdrop blur 24/16/20/16 + drop shadow with inset specular
+highlight; NO saturate term — the Figma spec has none), plus
+the --color-glass-* tokens and a prefers-reduced-transparency
+fallback to solid (foundations rule 5).
+
+Applied: TabBar = floating capsule (inset 16, height 64,
+radius 32, Regular + edge stroke; tabs in equal flex — the
+Figma file never reflowed the classic tab x-positions, gap
+flagged in the mapping; selected pill stays SOLID
+terracotta/050, no glass on glass); Composer = Regular +
+edge stroke (send stays a solid tint circle, as drawn);
+Button/Filled = Prominent (auth primary, sheet CTAs, chat
+Confirm, Reserve), Button/Gray = Regular (auth secondary,
+Delete cancel), Button/Tinted = Tinted fill + Clear effects
+(Make an offer); Sheets (Offer, DeleteConfirm, Range) =
+Regular glass, radius 28, scrim now black/35 (the mapping's
+natural reading of glass/dimming for modals — the file only
+documents dimming under Clear-over-media); SearchField =
+Regular glass capsule (radius 32); Delete button stays SOLID
+destructive (rule 6).
+
+NOT glassified, deliberately: selected chips stay solid tint
+— the Figma chip draws a white label on the 16% tinted fill
+(~1.3:1, illegible; treated as a drawing slip like the
+disabled button, flagged for Lucas). Cards, list cells,
+bubbles, switches stay solid per rule 1. Navigation bars and
+the SegmentedControl (settings language) come with the
+screens batch. Dark glass values are in the mapping, unused
+while the app is Light-only.
+
+## Corrections from Lucas (2026-12-12, after testing)
+
+1. **Glass exactly as Apple draws it.** Lucas: "pode aplicar
+   exatamente igual ao da apple sem problemas" — this reverses
+   the chip call from the Liquid Glass entry above: selected
+   chips (sell-flow Chip, Explore filter chips) are now
+   glass-tinted with the white label, exactly as the DS draws
+   them, low contrast notwithstanding. His standing preference
+   is fidelity to the DS over my contrast vetoes.
+2. **Section headers are Headline, not Footnote.** Lucas
+   (screenshot of sell step 2): the Footnote/secondary headers
+   from the text pass "estão muito pequenos". The 21 section
+   headers converted earlier (sell flow, preview, detail,
+   doar, perfil Overline) are now text-headline font-semibold
+   in the label colour. Status eyebrows (Notice, notification
+   success/warning, photo error label) keep Footnote Medium —
+   they are status labels, not section titles.
+
+## Button size audit (2026-12-12, Lucas asked to verify)
+
+DS 3.0 Button standard: 50 high, radius 12, Body (17)
+Semibold label; HIG minimum touch target 44. Audit found the
+shared components conforming (auth, sheets, chat Confirm at
+50) but a legacy pill pattern everywhere else — primary CTAs
+at 48 (h-12) or 56 (h-14), fully rounded, ink background,
+14–16px labels. All converted to the DS Button (50 / r12 /
+Body Semibold; primary = Prominent glass, secondary = Regular
+glass): sell footer Back/Continue, preview footers, detail
+primary, edit-profile save, Boxie page CTA, SellPhotos CTAs,
+PhotoAttachCard pair, ActionTray (was olive), demo-thread
+pickup footer pair, report submit, doar CTA, chat empty-state
+CTA. The chat item-card buttons went 44 → 50 to match the DS
+component exactly (44 was the HIG minimum; flagged to Lucas
+in case the card reads bulky). Saved tab toggles were 32 —
+below even the DS chip height — now 36. Conforming and
+untouched: chips 36, composer send 32 on a 44 hit area,
+favourite heart 32 on 44, switches 60×36.
+
+## Button radius — Lucas's call (2026-12-12)
+
+Lucas: buttons get 100% radius (capsule). The DS 3.0 Button
+token says radius 12, but capsule is also the Apple pattern
+used across his DS (Composer, SearchField, TabBar, chips are
+all capsules), so the app now deviates deliberately: every
+50px DS button (primary Prominent glass, secondary Regular
+glass, destructive solid, chat Confirm, item-card pair, auth)
+is rounded-full at the DS size and typography — 32 class
+strings across 15 files. TextFields keep radius 12 (that one
+is the DS TextField spec, not a button), cards 16, sheets 28.
+Standing rule alongside the 14px reading rule: on conflict
+between the DS token and Lucas's stated preference, his
+preference wins and the deviation is recorded here.
+
+## Primary buttons back to ink (2026-12-12, Lucas's call)
+
+Lucas: primary buttons go back to the old colour — solid ink
+(the pre-DS prototype look), keeping the capsule radius and
+the 50px DS size. All 20 Prominent-glass primary surfaces
+(auth, sell/preview/detail footers, sheets CTA, chat Confirm
+and Reserve, doar, report, edit profile, Boxie CTA) are now
+bg-ink with the old hover. Secondary buttons stay Regular
+glass, Make an offer stays Tinted glass, destructive stays
+solid red. The .glass-prominent class remains defined in
+globals.css but is currently unused by buttons.
+Correction to the entry above (same day): the ActionTray
+"Continue" (the photo tray over the Boxie composer) is the
+exception — Lucas asked for its old olive green back
+(bg-tile-olive), not ink. All other primaries stay ink.
+
+## Selected-chip readability fix (2026-12-12, Lucas)
+
+Lucas screenshotted the selected condition chip ("Good"):
+the glass-tinted fill with the white label was illegible —
+the exact slip flagged in ds3-glass-mapping.md §8.3, which
+he had first waved through ("exatamente igual") and now,
+seeing it live, asked to fix. Resolution: selected chips
+(sell-flow Chip, Explore filter chips) keep the Tinted glass
+fill but take the TINT label — the same pairing the DS itself
+uses for Button/Tinted. If it still reads weak live, the
+fallback is the solid tint fill with the white label.
+
+## DS 3.0 adaptation — screens batch (2026-12-12)
+
+Lucas: "Aplicar o lote dos ecrãs agora" (06:37); implemented
+in the VM workspace copy only, not synced to the Mac yet.
+His overriding calls stay in force throughout: capsule
+buttons at the 50px DS size, primary solid ink (no Prominent
+glass anywhere), ActionTray Continue olive, secondary Regular
+glass, Make an offer Tinted glass, destructive solid red,
+selected tab pill capsule, selected chips tinted glass +
+tint label, section headers Headline, 14px minimum reading
+text, Light only, no centred Alert.
+
+1. **Top bars / titles.** Every sticky top bar is now Liquid
+   Glass Regular with no edge stroke (`.glass-regular`):
+   Publish/analysing, Boxie, SellChat, SellPhotos, SellReview,
+   SellPreview (live + hero bar), ListingDetail hero bar,
+   both chat threads, doar, Explore, the profile TopBar
+   (now sticky; Settings margins 20 → 16 so the bar bleeds
+   to the column edge) and the auth header (now sticky).
+   Centred nav titles are Headline Semibold; nav subs
+   (step, preview sub, doar sub, listing status, Explore
+   location) are Subheadline tertiary — the section-header
+   sweep had left three of them at Headline. Screen titles
+   on the DS scale: Home headline, Messages and Saved are
+   Large Title Bold 34/41; Profile greeting, public-profile
+   name, analysing, doar stages, SellPreview live title and
+   404 are Title 1 28 Semibold; Boxie/SellChat welcome,
+   listing title + price (detail and preview), auth heading,
+   auth-callback titles, sell price figures and Stat values
+   are Title 2 22 Semibold (Stat small: Title 3); report
+   sheet, plan card, edit-details and empty-state titles are
+   Title 3 20 Semibold. Home wordmark/location follow the
+   Replica (Subheadline Bold / Subheadline secondary).
+   The diagnostic /anchor-test page is untouched.
+2. **ListCells.** NavRow and SettingRow are DS ListCells:
+   solid white (never glass), radius 16, min-height 56 (64
+   for the profile account rows, `tall`), title Body, sub
+   Subheadline tertiary, chevron tertiary where the row
+   navigates, Shadow/Small so the white cell reads on the
+   white page (the DS cell sits on grouped background; the
+   app pages stay white — flagged). The Settings distance
+   card and the RangeSheet card take the same white-cell
+   treatment. Messages inbox rows are ListCells at 64px:
+   avatar 40 radius 20 on terracotta/100 with the initial,
+   title Body, subtitle Subheadline tertiary, time
+   Subheadline tertiary right, 20px tint unread badge under
+   the time. The listing photo is gone; the listing title
+   folds into the subtitle ("Title · last message") so two
+   chats with the same person stay distinguishable —
+   flagged for Lucas. Filter chips (Messages, Saved, and the
+   shared FilterChip) are DS Chips: 36 pill, selected tinted
+   glass + tint label, unselected fill.
+3. **SegmentedControl (Settings language).** Glass track
+   with the DS's mixed pairing — Regular fill + Clear
+   effects — as a new `.glass-segmented` class (blur 16,
+   Clear shadow, no edge; reduced-transparency fallback
+   included). 36 high, radius 10, selected segment solid
+   white radius 8 inset 3 with Subheadline Semibold,
+   unselected Subheadline Regular secondary. The selected
+   segment carries Shadow/Small so it reads on the
+   translucent track over the white page; the DS draws no
+   shadow there — flagged. PT/EN behaviour unchanged.
+4. **Sell chips + fields.** TimeChips are DS Chips: 36 pill,
+   selected tinted glass + tint label, unselected fill
+   (multi-select pickup logic untouched; SuggestionChips
+   aligned to the same selected state). Sell form fields
+   (title, brand, category, material, dimensions, and the
+   price sheet's price/lowest) are DS TextFields: 56, white,
+   radius 12, separator border, Footnote tertiary label
+   inside, Body value, focus border on the box. The
+   description is multiline, which the DS does not draw:
+   same box and label, height from its 4 rows — noted, not
+   1:1. The Edit-price sheet itself now follows the DS sheet
+   pattern (glass Regular radius 28, grabber, Title 3, no
+   X, scrim black/35). Validation, amount-field behaviour
+   and edit mode unchanged.
+5. **RangeSheet.** Title 3 Semibold, X removed (grabber +
+   backdrop dismiss like the other sheets), glass Regular
+   radius 28 kept, Done is the 50px ink capsule. Range
+   behaviour unchanged.
+6. **Home mosaic.** It was off-spec (165px rows, 4px gaps,
+   one rounded-24 container, 11px price pill inset 12).
+   Now Replica geometry: 150px rows, 8px column / 16px row
+   gaps (114×150 tiles at the 358px column), radius 16 per
+   tile, price label Subheadline Semibold in the label
+   colour inset 8 bottom-left. The white pill behind the
+   price stays: the Replica draws the label over flat tile
+   fills, here it sits over a photo — flagged. Randomised
+   order, tile palette, See-all promo (radius 16 only, to
+   match the tiles) and composer untouched.
+
+Also fixed while checking Lucas's button rule: the 56px
+buttons the earlier audit missed (doar primary/secondary/
+done, detail Make an offer — now Tinted glass 50, preview
+secondaries, public-profile footer, report-return and
+your-listings footers, auth-callback, empty-state CTAs)
+are 50px capsules, primary ink / secondary Regular glass.
+
+Not 1:1 / for Lucas to decide: inbox listing photo dropped
+(title folded into the subtitle); white ListCells carry
+Shadow/Small on white pages instead of a grouped
+background; segmented selected segment shadow; mosaic
+price pill kept over photos; multiline description field
+has no DS drawing; inline nav title at Headline is an
+inference (the DS draws only the Large Title bar); day
+pills in sell step 4 keep their ink selected state (not a
+DS chip, left as drawn).
+
+## Inbox listing photo restored (2026-12-12, Lucas's veto)
+
+The screens batch had replaced the inbox row's listing photo
+with the DS ListCell initial avatar. Lucas vetoed it the same
+morning ("Voltar a pôr a foto do anúncio nas Mensagens"): the
+row leads with the listing photo again (48×48, radius 12,
+next/image, from the conversation's denormalised
+listing_image); the initial avatar remains only as the
+fallback for conversations without a photo. Everything else
+about the DS ListCell row (Body title, listing title folded
+into the subtitle, time + unread badge) is unchanged.
+
+## Home tab icon fixed (2026-12-12, Lucas)
+
+The selected Home tab showed a blobby house with a white
+slit under the roof. Cause: the tab's `filled` state
+force-fills the Heroicons OUTLINE home path, whose open
+subpaths (roof line, walls) close into that blob when
+filled. HomeIcon now renders the Heroicons SOLID home
+paths in the filled state (roof chevron + body with a real
+door notch); the outline state is unchanged. Verified by
+rasterising old vs new before shipping. The other tab
+icons fill acceptably from their outline paths (simple
+closed shapes); only Home needed the solid variant.
+
+## Publish crash on phone-over-LAN fixed (2026-12-12)
+
+Publishing from the phone (http://192.168.x.x:3002) crashed
+with "crypto.randomUUID is not a function": randomUUID only
+exists in secure contexts (HTTPS/localhost), and a LAN IP
+over HTTP is not one. New `src/lib/id.ts` `newId()` uses
+randomUUID when present and otherwise builds a v4 UUID from
+crypto.getRandomValues (available in insecure contexts).
+Both call sites switched: publicar/page.tsx (sell publish)
+and doar/page.tsx (give publish). Same class of bug to watch
+for: other secure-context-only APIs (e.g. clipboard) will
+also be missing on the phone-over-HTTP test setup.
+
+## Pickup map wrong place — location capture hardened (2026-12-12)
+
+Lucas: the Google map on a published listing shows, but not
+the correct location. Audit: PickupMap draws the listing's
+stored coordinates correctly (no lat/lng swap, Google and
+Leaflet agree); the listing snapshots the profile
+coordinates at publish time, and editing re-snapshots them.
+So the saved profile fix itself was coarse/wrong. Two
+causes fixed: (1) requestCurrentPosition used the browser
+default enableHighAccuracy=false and never checked
+coords.accuracy, so a coarse IP/Wi-Fi/cell fix was saved
+as-is for a 500 m pickup circle — now enableHighAccuracy:
+true, maximumAge: 0. (2) setLocation("declined") kept the
+old coordinates in the session while nulling them in the
+database — now both clear, and a status change without
+fresh coordinates keeps both. Not changed: updating the
+profile location does not rewrite already-published
+listings; edit + save the listing to re-snapshot. Also
+note: geolocation is a secure-context API, so re-saving
+from the phone over http://<LAN-IP>:3002 always fails
+(same class as the randomUUID crash) — use localhost or
+HTTPS. Still open: which place Lucas's map showed vs the
+expected neighbourhood (screenshot requested), and whether
+Settings should show the detected neighbourhood/accuracy
+before saving so a coarse fix is visible.
+
+## Settings shows the detected place; capture is always current (2026-12-12, Lucas)
+
+Lucas approved showing the detected neighbourhood in
+Settings and asked for the user's CURRENT location to be
+the one captured. Settings → "Use my location" now, after a
+capture, shows "Detected: {place} · accuracy ±{accuracy}"
+under the row (place reverse-geocoded from the fresh fix;
+accuracy formatted m/km), and on later visits shows the
+place resolved from the profile's stored coordinates. The
+capture itself was already a fresh high-accuracy fix via
+the shared helper (no cache) — the toggle had simply never
+surfaced where the fix landed, which is how a coarse fix
+silently poisoned a listing's pickup map. New i18n keys
+settings.locationDetected / locationDetectedAccuracy
+(PT/EN). This is an addition beyond the Figma Settings
+screen, at Lucas's explicit request.
+
+## Top bars lose their drop shadow (2026-12-12, Lucas)
+
+Lucas screenshotted the Boxie top bar: "remove esse
+shadow". The sticky bars use .glass-regular, whose DS
+shadow (0 8px 24px black 16%) is drawn for FLOATING glass;
+on a full-width bar glued to the top edge it reads as a
+heavy grey band. New .glass-bar class in globals.css
+(box-shadow: only the inset specular highlight) added
+alongside .glass-regular on all 12 sticky top bars
+(publicar, explorar, boxie, mensagens/[id], perfil TopBar,
+doar, SellChat, SellPhotos, SellPreview, SellReview,
+AuthScreen, RealChatThread). Floating glass — TabBar
+capsule, Composer, sheets, glass buttons — keeps the full
+shadow. Implementation note: the glass classes are
+unlayered author CSS, so Tailwind's layered shadow-none
+utility loses the cascade against them; a sibling class
+was required (verified in the compiled CSS).
+
+## Location rule: precise always, control is the Settings toggle (2026-12-12, Lucas)
+
+Lucas's rule: precise location is always on — the app
+never captures a coarse position — and the only control is
+the on/off switch in Settings. That is how it already
+works, verified in code: the shared requestCurrentPosition
+helper (onboarding + Settings) always asks
+enableHighAccuracy with maximumAge 0, and Settings → "Use
+my location" turning on captures the current precise fix
+and saves it, turning off saves "declined" and clears the
+coordinates in session and database alike. No accuracy
+choice is offered to the user anywhere.
+
+## Next.js dev indicator hidden (2026-12-12)
+
+Lucas: "consegue ocultar o icone do next js na aplicação?
+vou gravar a tela do celular". `next.config.ts` now sets
+`devIndicators: false` — the floating "N" badge no longer
+renders over the app in dev. Compile/runtime error badges
+still appear (per the Next 16 docs), and production builds
+never showed the indicator anyway. Takes effect on the
+Mac after the dev server restarts (config change).
+
+## Chip shadows removed (2026-12-12)
+
+Lucas: "remova os shadows dos chips". Selected chips used
+the tinted glass, whose drop shadow (0 6px 18px) sat oddly
+on a 36px pill. New companion class `.glass-chip` in
+globals.css (same pattern as `.glass-bar`): keeps the
+tinted fill, blur and inset highlight, drops the drop
+shadow. Applied at every chip site — SellReview's Chip /
+SuggestionChip / TimeChip, Explore category chips, Saved
+and Inbox filter chips, and the profile settings chip.
+The 50px tinted action buttons (listing detail, chat
+card) are buttons, not chips, and keep the full shadow.
+
+## Card distance is real now (2026-12-12)
+
+Lucas (screenshot of Home → Near you, the two "Marvila,
+Lisboa · 0 m" lines boxed in red): "preciso dos valores
+certos aqui da distancia do anuncio pra onde o usuario
+esta". This was pente fino 1.1: `Listing.distanceM` is a
+mock-era field hardcoded to 0 in every construction path
+(publicar, doar, listings-db). ListingCard now computes
+the distance live — viewer's saved profile coordinates to
+the listing's pickup coordinates (haversineKm, the same
+helper Explore's radius filter uses) — formatted with the
+existing formatDistance (sub-km rounded to 10 m). When
+either side has no coordinates the card shows the place
+only, never an invented "0 m". The stored distanceM field
+stays in the type but nothing renders it anymore.
+Verified: Campolide → Marvila computes 4.98 km, so the
+card from Lucas's screenshot now reads "· 5.0 km".
+
+## Centre tab is labelled "Boxie" (2026-12-12)
+
+Lucas (screenshot of the bottom-nav centre button):
+"ao inves de sell an item, deixe Boxie escrito". The
+centre tab's label — visible text and aria-label, both
+languages — now reads "Boxie" (the `nav.sell` values in
+i18n.ts; the key name stays). The tab still opens
+/publicar, the Boxie chat where selling starts; only the
+wording changed, per his ask.
+
+## Centre tab icon is the Boxie mark (2026-12-12)
+
+Lucas sent the Figma UI file node 141:4379 — the Boxie
+mark (four dots) — "queria usar esse icone ao inves o
+icone de plus no menu". The centre tab now renders the
+app's existing BoxieMark component at 24px (the other
+tabs' icon size) instead of PlusIcon; the mark's colours
+are the established in-app ones and were not recoloured,
+per the Figma component note ("Never recolour the dots").
+PlusIcon's import was removed from BottomNav.
+
+## Publish quota crash fixed (2026-12-12)
+
+Lucas hit an uncaught QuotaExceededError at publish:
+localStorage (~5 MB) was full because every locally saved
+listing embeds its photos as base64 data URLs in the single
+`stoops:anuncios:<uid>` value — a handful of listings with
+photos exhausts the quota, and `writeStoredValue` threw,
+killing the publish. Three-part fix:
+1. `writeStoredValue` (storage.ts) catches the setItem
+   failure: the in-memory cache stays authoritative for the
+   session and persistence degrades with a console warning
+   — a full store can never crash a flow again.
+2. After a successful Supabase sync, the local copy's data
+   URLs are swapped for the hosted Storage URLs
+   (`swapListingPhotosToRemote` in user-listings.ts;
+   saveListingToSupabase / updateListingInSupabase now
+   return the hosted URLs). Wired into sell publish, sell
+   edit and donate publish. The swap requires an exact
+   count match of http URLs, because uploadListingPhotos
+   skips failed photos. A synced listing's local copy
+   shrinks from ~1 MB to a few KB.
+3. Photo ingestion downscales a bit more (1024px, JPEG
+   0.8), so unsynced/guest listings also weigh less.
+Recovery note: listings saved before this fix still hold
+data URLs locally; deleting old test listings (or clearing
+site data — everything reloads from Supabase) frees the
+space they already occupy.
+
+## Centre tab change reverted (2026-12-12)
+
+Lucas: "volta com a alteração feita no icone e label do
+menu". The two centre-tab changes from earlier today are
+undone: the label is "Sell an item" / "Vender um artigo"
+again and the icon is the plus again (BottomNav renders
+PlusIcon; the BoxieMark import is removed). The tab still
+opens /publicar, as it always did.
+
+## Find: named items must actually match (2026-12-12)
+
+Lucas: in Find an item, "clothing rack" showed several
+items that are not clothing racks. Cause, in
+src/lib/boxie-find.ts: "clothing rack" matched no category
+or attribute, leaving only keywords — and keywords only
+SORTED the results, never filtered them. With every strict
+check vacuous, all buyable listings came back as "exact"
+matches, cheapest first (up to 6 cards).
+Fix: extractSearchFilters now also derives `itemKeywords`
+— the query words the structured filters did not capture
+(category/colour/condition vocabularies) and that are not
+price fragments. findListings' exact pass requires a
+listing to hit at least one item word in its text when
+item words exist. Attribute-only searches ("sofá verde
+até 200€") produce no item words and behave exactly as
+before. The Storage vocabulary also learned
+rack/cabideiro/charriot, so a clothing-rack search lands
+in the right category (and the relaxed pass stays in it).
+Verified against a test catalogue: "clothing rack" →
+only the rack; "sofá verde até 200€" → the green sofa;
+"mesa" → tables only.
+
+## Find could not see sofas: category stored in draft form (2026-12-12)
+
+Lucas: find does not locate the sofa — "nem com nome
+armchair". Root cause, in src/lib/listings-db.ts:
+listingRowColumns wrote the DRAFT category into the
+Supabase row ("Armchairs", "Sideboards"), while the
+catalogue taxonomy — find's strict category check, the
+Explore chips — uses the listing form ("Armchair",
+"Storage"). Six of the eight names coincide in both
+taxonomies (Desks, Beds, Tables, Chairs, Storage,
+Lighting), which is why most items were findable and
+sofas/sideboards-as-storage never were — on any device
+reading the remote row (a local copy on the publishing
+device carries the mapped form and masked it there).
+Fix: listings-db now writes the canonical listing
+category (DRAFT_TO_LISTING_CATEGORY in listingRowColumns)
+and normalizes on read in toListing, so rows already
+stored in the draft form heal without a republish.
+Verified with the real find code + the real map: a sofa
+row stored as "Armchairs" matched nothing for sofa /
+armchair / sofá before, and is an exact match for all
+three after normalization.

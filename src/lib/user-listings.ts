@@ -415,6 +415,31 @@ export function upsertUserListing(
 }
 
 /**
+ * After a listing syncs to Supabase, its photos are hosted in
+ * Storage — swap the local copy's data URLs for the hosted
+ * URLs (Lucas, 2026-12-12: publishing crashed with
+ * QuotaExceededError because every local listing embedded
+ * its photos as base64 in one localStorage value, ~5 MB
+ * quota). The swap only happens on an exact count match of
+ * http URLs: uploadListingPhotos skips failed photos, so a
+ * shorter array would misalign the gallery, and the local
+ * fallback path ("/listings/…") is not a hosted URL.
+ */
+export function swapListingPhotosToRemote(
+  userId: string | null,
+  listingId: string,
+  urls: string[],
+): void {
+  const existing = loadUserListings(userId);
+  const listing = existing.find((l) => l.id === listingId);
+  if (!listing) return;
+  const current = listing.photos ?? [listing.image];
+  if (urls.length !== current.length) return;
+  if (!urls.every((u) => u.startsWith("http"))) return;
+  upsertUserListing({ ...listing, image: urls[0], photos: urls }, userId);
+}
+
+/**
  * Delete a local listing by id (Lucas, 2026-12-11). The Supabase
  * row is deleted separately (see deleteListingFromSupabase) —
  * the storage hooks notify, so the list re-renders at once, and

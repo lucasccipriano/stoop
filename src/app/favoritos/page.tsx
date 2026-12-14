@@ -29,7 +29,7 @@ export default function PicksPage() {
   return (
     <div className="mx-auto w-full max-w-[560px] px-4">
       <header className="pb-4 pt-6">
-        <h1 className="text-4xl font-semibold leading-[0.9] tracking-[-0.9px] text-ink">
+        <h1 className="text-large-title font-bold text-ink">
           {t("picks.title")}
         </h1>
       </header>
@@ -42,8 +42,8 @@ export default function PicksPage() {
           onClick={() => setTab("items")}
           className={
             tab === "items"
-              ? "h-8 rounded-full bg-ink px-3 text-[13px] font-medium text-white hover:bg-ink/90"
-              : "h-8 rounded-full border border-line bg-transparent px-3 text-[13px] text-ink hover:border-ink hover:bg-surface"
+              ? "glass-tinted glass-chip h-9 rounded-full px-4 text-subheadline font-semibold text-accent"
+              : "h-9 rounded-full bg-fill px-4 text-subheadline text-ink transition-colors hover:bg-line"
           }
         >
           {t("picks.items")}
@@ -55,8 +55,8 @@ export default function PicksPage() {
           onClick={() => setTab("alerts")}
           className={
             tab === "alerts"
-              ? "h-8 rounded-full bg-ink px-3 text-[13px] font-medium text-white hover:bg-ink/90"
-              : "h-8 rounded-full border border-line bg-transparent px-3 text-[13px] text-ink hover:border-ink hover:bg-surface"
+              ? "glass-tinted glass-chip h-9 rounded-full px-4 text-subheadline font-semibold text-accent"
+              : "h-9 rounded-full bg-fill px-4 text-subheadline text-ink transition-colors hover:bg-line"
           }
         >
           {t("picks.alerts")}
@@ -65,26 +65,26 @@ export default function PicksPage() {
 
       {tab === "alerts" ? (
         <div className="mt-6 rounded-3xl border border-line bg-white p-8 text-center">
-          <p className="text-lg font-semibold">{t("picks.noAlerts")}</p>
-          <p className="mt-2 text-sm text-ink-secondary">
+          <p className="text-title-3 font-semibold text-ink">{t("picks.noAlerts")}</p>
+          <p className="mt-2 text-subheadline text-ink-secondary">
             {t("picks.alertsBody")}
           </p>
           <Link
             href="/boxie"
-            className="mt-4 inline-block rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90"
+            className="bg-ink transition-colors hover:bg-ink/90 mt-4 inline-flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
           >
             {t("picks.askBoxie")}
           </Link>
         </div>
       ) : saved.length === 0 ? (
         <div className="mt-6 rounded-3xl border border-line bg-white p-8 text-center">
-          <p className="text-lg font-semibold">{t("picks.noPicks")}</p>
-          <p className="mt-2 text-sm text-ink-secondary">
+          <p className="text-title-3 font-semibold text-ink">{t("picks.noPicks")}</p>
+          <p className="mt-2 text-subheadline text-ink-secondary">
             {t("picks.noPicksBody")}
           </p>
           <Link
             href="/explorar"
-            className="mt-4 inline-block rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90"
+            className="bg-ink transition-colors hover:bg-ink/90 mt-4 inline-flex h-[50px] items-center justify-center rounded-full px-5 text-body font-semibold text-white"
           >
             {t("picks.seeAllFinds")}
           </Link>

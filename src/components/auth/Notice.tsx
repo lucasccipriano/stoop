@@ -30,7 +30,7 @@ export function Notice({
       <span
         aria-hidden="true"
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${
-          isError ? "bg-[#c0392b]" : "bg-[#2f6fdb]"
+          isError ? "bg-destructive" : "bg-link"
         }`}
       >
         {isError ? (
@@ -41,8 +41,8 @@ export function Notice({
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span
-          className={`text-[11px] font-semibold uppercase leading-[14px] tracking-[1px] ${
-            isError ? "text-[#c0392b]" : "text-[#2f6fdb]"
+          className={`text-footnote font-medium ${
+            isError ? "text-destructive" : "text-link"
           }`}
         >
           {eyebrow}

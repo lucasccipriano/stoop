@@ -14,13 +14,17 @@ import {
 } from "@/components/icons";
 
 /**
- * Bottom nav from the Figma UI file (1a/1b/1d): 81px tall (48px icons +
- * 16px padding top/bottom + 1px top border), white, 1px top border
- * #ECE6DE, padding 16, icon-only tabs. Active tab = ink #2A211B icon +
- * 4px terracotta dot underneath; inactive tabs = tertiary #8E8074.
- * Sell is a 44px ink circle with a white plus.
- * Desktop decision (Figma is silent): the bar stays fixed at the bottom,
- * centred in a max-width container — no desktop header was drawn.
+ * TabBar from DS 3.0 Liquid Glass (iOS 26): a floating capsule
+ * (358×64 on the 390 canvas, radius 32) inset 16 on the sides
+ * and above the bottom edge, Glass/Regular fill + edge stroke,
+ * content scrolling underneath. Five labelled tabs distributed
+ * equally (the Figma file never reflowed the classic tab
+ * x-positions after the shrink — equal flex is the natural
+ * reading, see ds3-glass-mapping.md §8). Selected tab = SOLID
+ * terracotta/050 pill (no glass on glass); unselected tertiary.
+ * The unread badge follows the DS badge colour (tint).
+ * Desktop decision (DS is mobile-only): the capsule stays
+ * fixed at the bottom, centred in the app column.
  */
 export default function BottomNav() {
   const { t } = useLanguage();
@@ -71,86 +75,78 @@ export default function BottomNav() {
     return null;
   }
 
+  const tabClass = (active: boolean) =>
+    `flex h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${
+      active
+        ? "bg-accent-soft text-accent"
+        : "text-ink-tertiary hover:text-ink"
+    }`;
+  const tabLabel = (active: boolean) =>
+    `text-caption-2 ${active ? "font-semibold" : ""}`;
+
   return (
     <nav
       aria-label={t("nav.main")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line-subtle bg-white"
+      className="fixed inset-x-0 bottom-4 z-40 px-4"
     >
-      <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-4 sm:max-w-2xl">
+      <div className="glass-regular mx-auto flex h-16 w-full max-w-[560px] items-center gap-1 rounded-[32px] border border-glass-edge px-1.5">
         <Link
           href="/"
           aria-label={t("nav.home")}
           aria-current={pathname === "/" ? "page" : undefined}
-          className="relative flex h-12 w-12 items-center justify-center"
+          className={tabClass(isHome)}
         >
-          <HomeIcon
-            filled={isHome}
-            className={`h-6 w-6 transition-colors ${isHome ? "text-ink" : "text-ink-tertiary hover:text-ink"}`}
-          />
-          {isHome && (
-            <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-          )}
+          <HomeIcon filled={isHome} className="h-6 w-6" />
+          <span className={tabLabel(isHome)}>{t("nav.home")}</span>
         </Link>
 
         <Link
           href={gated("/favoritos")}
           aria-label={t("nav.picks")}
           aria-current={pathname.startsWith("/favoritos") ? "page" : undefined}
-          className="relative flex h-12 w-12 items-center justify-center"
+          className={tabClass(isPicks)}
         >
-          <BookmarkIcon
-            filled={isPicks}
-            className={`h-6 w-6 transition-colors ${isPicks ? "text-ink" : "text-ink-tertiary hover:text-ink"}`}
-          />
-          {isPicks && (
-            <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-          )}
+          <BookmarkIcon filled={isPicks} className="h-6 w-6" />
+          <span className={tabLabel(isPicks)}>{t("nav.picks")}</span>
         </Link>
 
         <Link
           href="/publicar"
           aria-label={t("nav.sell")}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white shadow-sm hover:bg-ink/90"
+          className={tabClass(false)}
         >
-          <PlusIcon className="h-5 w-5" />
+          <PlusIcon className="h-6 w-6" />
+          <span className={tabLabel(false)}>{t("nav.sell")}</span>
         </Link>
 
         <Link
           href={gated("/mensagens")}
           aria-label={t("nav.chats")}
           aria-current={pathname.startsWith("/mensagens") ? "page" : undefined}
-          className="relative flex h-12 w-12 items-center justify-center"
+          className={tabClass(isChats)}
         >
-          <ChatIcon
-            filled={isChats}
-            className={`h-6 w-6 transition-colors ${isChats ? "text-ink" : "text-ink-tertiary hover:text-ink"}`}
-          />
-          {unread > 0 && (
-            <span
-              aria-hidden="true"
-              className="absolute right-[3px] top-[3px] flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-none text-white"
-            >
-              {unread > 99 ? "99+" : unread}
-            </span>
-          )}
-          {isChats && (
-            <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-          )}
+          <span className="relative">
+            <ChatIcon filled={isChats} className="h-6 w-6" />
+            {unread > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-2.5 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-none text-white"
+              >
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </span>
+          <span className={tabLabel(isChats)}>{t("nav.chats")}</span>
         </Link>
 
         <Link
           href={gated("/perfil")}
           aria-label={t("nav.you")}
           aria-current={pathname.startsWith("/perfil") ? "page" : undefined}
-          className="relative flex h-12 w-12 items-center justify-center"
+          className={tabClass(isYou)}
         >
-          <UserIcon
-            filled={isYou}
-            className={`h-6 w-6 transition-colors ${isYou ? "text-ink" : "text-ink-tertiary hover:text-ink"}`}
-          />
-          {isYou && (
-            <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-          )}
+          <UserIcon filled={isYou} className="h-6 w-6" />
+          <span className={tabLabel(isYou)}>{t("nav.you")}</span>
         </Link>
       </div>
     </nav>

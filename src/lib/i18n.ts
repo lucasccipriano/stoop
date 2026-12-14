@@ -317,6 +317,11 @@ const en = {
   "settings.useLocationSub": "Shows finds near you first",
   "settings.locationError":
     "Couldn't get your location. Check the browser's location permission for this site and try again.",
+  "settings.locationInsecure":
+    "Location needs a secure address (localhost or HTTPS) — this test address can't share it. Turn it on from your computer; it's saved to your account.",
+  "settings.locationDetected": "Detected: {place}",
+  "settings.locationDetectedAccuracy":
+    "Detected: {place} · accuracy ±{accuracy}",
   "settings.distance": "Show approximate distance",
   "settings.distanceSub": "Others see “600 m”, never your street",
   "settings.radius": "Search radius",
@@ -728,6 +733,8 @@ const en = {
   "auth.turnOnLater": "You can turn it on later",
   "auth.turnOnLaterBody":
     "Go to You › Settings › Location whenever you like.",
+  "auth.locationInsecureBody":
+    "This test address can't share your location — it needs localhost or HTTPS. Turn it on later on your computer; it will be saved to your account.",
   "auth.continue": "Continue",
   "auth.resetHeading": "Reset your password",
   "auth.resetSub":
@@ -1052,6 +1059,11 @@ const pt: Record<TranslationKey, string> = {
   "settings.useLocationSub": "Mostra primeiro os achados perto de ti",
   "settings.locationError":
     "Não foi possível obter a tua localização. Verifica a permissão de localização do browser para este site e tenta outra vez.",
+  "settings.locationInsecure":
+    "A localização precisa de um endereço seguro (localhost ou HTTPS) — este endereço de teste não a pode partilhar. Liga-a no computador; fica guardada na tua conta.",
+  "settings.locationDetected": "Detetado: {place}",
+  "settings.locationDetectedAccuracy":
+    "Detetado: {place} · precisão de ±{accuracy}",
   "settings.distance": "Mostrar distância aproximada",
   "settings.distanceSub": "Os outros veem “600 m”, nunca a tua rua",
   "settings.radius": "Raio de pesquisa",
@@ -1456,6 +1468,8 @@ const pt: Record<TranslationKey, string> = {
   "auth.turnOnLater": "Podes ligar mais tarde",
   "auth.turnOnLaterBody":
     "Vai a Tu › Definições › Localização quando quiseres.",
+  "auth.locationInsecureBody":
+    "Este endereço de teste não pode partilhar a tua localização — precisa de localhost ou HTTPS. Liga-a depois no computador; fica guardada na tua conta.",
   "auth.continue": "Continuar",
   "auth.resetHeading": "Repor a palavra-passe",
   "auth.resetSub":

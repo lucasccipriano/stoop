@@ -88,7 +88,7 @@ export default function PerfilNotificacoesPage() {
                   loading="lazy"
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="flex items-center gap-1 text-[10px] font-semibold uppercase leading-3 tracking-[1.2px] text-[#7a5408]">
+                  <p className="flex items-center gap-1 text-footnote font-medium text-[#7a5408]">
                     <span
                       aria-hidden="true"
                       className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#a0700f] text-[10px] font-bold leading-none text-white"

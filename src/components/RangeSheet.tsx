@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { XIcon } from "@/components/icons";
 import {
   SEARCH_RADIUS_MAX_KM,
   SEARCH_RADIUS_MIN_KM,
@@ -13,7 +12,9 @@ import {
  * location line on "Near you" opens it. A slider (the Settings
  * Distance card's styling: olive thumb, gradient fill) sets the
  * maximum distance; Done saves it and the top bar + results
- * follow. Backdrop / X close without saving.
+ * follow. DS sheet pattern: Liquid Glass Regular, radius 28,
+ * grabber, Title 3 Semibold — no X; the backdrop closes
+ * without saving, like the other sheets.
  */
 export default function RangeSheet({
   rangeKm,
@@ -33,36 +34,30 @@ export default function RangeSheet({
       role="dialog"
       aria-modal="true"
       aria-label={t("explore.rangeTitle")}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/35"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[560px] rounded-t-[28px] bg-white p-5 pb-8"
+        className="glass-regular w-full max-w-[560px] rounded-t-[28px] px-4 pb-8 pt-2"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-medium leading-6 text-ink">
-            {t("explore.rangeTitle")}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("offer.close")}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink hover:bg-line-subtle"
-          >
-            <XIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <p className="mt-1.5 text-sm leading-5 text-ink-secondary">
+        <div
+          aria-hidden="true"
+          className="mx-auto h-[5px] w-9 rounded-full bg-line"
+        />
+        <h2 className="mt-4 text-title-3 font-semibold text-ink">
+          {t("explore.rangeTitle")}
+        </h2>
+        <p className="mt-1 text-body text-ink-secondary">
           {t("explore.rangeSub")}
         </p>
 
-        <div className="mt-5 flex flex-col gap-3 rounded-3xl bg-surface px-4 py-5">
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-white px-4 py-4 shadow-small">
           <div className="flex items-center justify-between">
-            <p className="text-[15px] font-medium leading-5 text-ink">
+            <p className="text-subheadline font-semibold text-ink">
               {t("settings.maxDistance")}
             </p>
-            <p className="text-[15px] font-medium leading-5 text-ink">
+            <p className="text-subheadline font-semibold text-ink">
               {draft} km
             </p>
           </div>
@@ -89,7 +84,7 @@ export default function RangeSheet({
         <button
           type="button"
           onClick={() => onSave(draft)}
-          className="mt-5 flex h-14 w-full items-center justify-center rounded-full bg-ink text-base font-semibold text-white hover:bg-ink/90"
+          className="bg-ink transition-colors hover:bg-ink/90 mt-5 flex h-[50px] w-full items-center justify-center rounded-full px-5 text-body font-semibold text-white"
         >
           {t("explore.rangeDone")}
         </button>

@@ -7,7 +7,7 @@ export default function NotFound() {
   const { t } = useLanguage();
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-8">
-      <h1 className="text-3xl font-semibold">{t("notfound.title")}</h1>
+      <h1 className="text-title-1 font-semibold text-ink">{t("notfound.title")}</h1>
       <p className="mt-4 text-ink-secondary">
         {t("notfound.body")}
       </p>

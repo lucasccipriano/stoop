@@ -67,7 +67,7 @@ export default function ExplorarPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4">
       {/* Top bar (46–102) */}
-      <div className="flex items-center gap-2 py-1.5">
+      <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
         <Link
           href="/"
           aria-label={t("explore.back")}
@@ -76,13 +76,13 @@ export default function ExplorarPage() {
           <ArrowLeftIcon className="h-5 w-5" />
         </Link>
         <div className="flex flex-1 flex-col items-center gap-0.5">
-          <p className="text-[15px] font-semibold leading-5 text-ink">
+          <p className="text-headline font-semibold text-ink">
             {t("explore.nearYou")}
           </p>
           <button
             type="button"
             onClick={() => setShowRange(true)}
-            className="flex items-center gap-0.5 text-xs leading-4 text-ink-secondary hover:text-ink hover:underline"
+            className="flex items-center gap-0.5 text-subheadline text-ink-tertiary hover:text-ink hover:underline"
           >
             {locationName} · {rangeKm} km
             <span aria-hidden="true">⌄</span>

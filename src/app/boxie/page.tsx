@@ -184,6 +184,7 @@ function BoxieChat() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const cameraFileRef = useRef<HTMLInputElement | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -305,9 +306,22 @@ function BoxieChat() {
     } catch {
       setCameraError(t("photos.noCamera"));
       stopCamera();
-      fileRef.current?.click();
+      cameraFileRef.current?.click();
     } finally {
       setCameraStarting(false);
+    }
+  }
+
+  /** The tray's camera button, under the same rule as the
+   * attach card: the in-app camera where it can exist
+   * (secure contexts), the phone's own camera — the capture
+   * input inside the card — everywhere else (Lucas,
+   * 2026-12-12). */
+  function handleTakePhoto() {
+    if (typeof navigator.mediaDevices?.getUserMedia === "function") {
+      void openCamera();
+    } else {
+      cameraFileRef.current?.click();
     }
   }
 
@@ -611,7 +625,7 @@ function BoxieChat() {
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-4">
       {/* Top bar — sticky, so it stays on screen while the
           seller scrolls (Lucas, 2026-12-10). */}
-      <div className="sticky top-0 z-30 -mx-4 flex items-center gap-2 bg-page px-4 py-1.5">
+      <div className="glass-regular glass-bar sticky top-0 z-30 -mx-4 flex items-center gap-2 px-4 py-1.5">
         {/* Top-left (Lucas, 2026-12-10): once an option is chosen
             it is a back arrow, not a close — it returns to the
             initial chat with the 3 options. On the welcome itself
@@ -634,7 +648,7 @@ function BoxieChat() {
             <ArrowLeftIcon className="h-5 w-5" />
           </button>
         )}
-        <p className="flex-1 text-center text-[15px] font-semibold leading-5 text-ink">
+        <p className="flex-1 text-center text-headline font-semibold text-ink">
           Boxie
         </p>
         {/* "Nova conversa" (Lucas, 2026-12-10): the thread is kept,
@@ -660,7 +674,7 @@ function BoxieChat() {
           <div className="flex flex-col items-center gap-6 px-6 pt-14 text-center">
             <BoxieMark size={96} />
             <div>
-              <h1 className="text-2xl font-medium leading-[30px] text-ink">
+              <h1 className="text-title-2 font-semibold text-ink">
                 {t("boxie.welcomeTitle1")}
                 <br />
                 {welcomeTitle2}
@@ -671,8 +685,15 @@ function BoxieChat() {
             </div>
           </div>
 
-          {/* Picker */}
-          <ul className="mt-[140px] flex flex-col gap-2">
+          {/* Picker — pinned above the fixed composer (Lucas,
+              2026-12-12): same fix as SellChat's welcome. A
+              fixed 140px spacer left the third option hidden
+              behind the composer on shorter phones, with no
+              bottom padding to scroll it clear; mt-auto makes
+              the gap flexible so the three rows always sit
+              fully above the pill, and pb-24 keeps them clear
+              of it. */}
+          <ul className="mt-auto flex flex-col gap-2 pb-24 pt-10">
             {PICKER.map(({ id, labelKey, tile, Icon }) => (
               <li key={id}>
                 <button
@@ -793,6 +814,7 @@ function BoxieChat() {
                 onPhotosChange={setGivePhotos}
                 onTakePhoto={openCamera}
                 fileRef={fileRef}
+                cameraFileRef={cameraFileRef}
                 maxPhotos={MAX_GIVE_PHOTOS}
               />
               {cameraError && (
@@ -806,7 +828,7 @@ function BoxieChat() {
             <button
               type="button"
               onClick={() => router.push("/publicar?entry=sell&from=boxie")}
-              className="flex h-14 w-full items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+              className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] w-full items-center justify-center rounded-full px-5 text-body font-semibold text-white"
             >
               {t("boxie.addPhotos")}
             </button>
@@ -867,7 +889,7 @@ function BoxieChat() {
           onContinue={continueGive}
           continueDisabled={givePhotos.length < 2}
           onComposerSend={send}
-          onTakePhoto={openCamera}
+          onTakePhoto={handleTakePhoto}
           onAddFromGallery={() => fileRef.current?.click()}
         />
       ) : (

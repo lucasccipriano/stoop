@@ -68,7 +68,7 @@ export default function PerfilDenunciarRetornoPage() {
         <div className="mx-auto flex max-w-[560px] gap-2 px-5 pb-6 pt-2">
           <Link
             href="/mensagens"
-            className="flex h-14 flex-1 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-white hover:bg-ink/90"
+            className="bg-ink transition-colors hover:bg-ink/90 flex h-[50px] flex-1 items-center justify-center rounded-full px-5 text-body font-semibold text-white"
           >
             {t("retorno.back")}
           </Link>

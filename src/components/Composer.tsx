@@ -5,12 +5,14 @@ import { ArrowRightIcon, ArrowUpIcon, MicIcon, PlusIcon } from "@/components/ico
 import { useLanguage } from "@/context/LanguageContext";
 
 /**
- * Composer from the Figma UI file: 358×48, white, 1px border #E8E5E2,
- * radius full, padding 4, no shadow. Empty state: + attach (left),
- * placeholder "Ask Boxie anything", mic (right). Typing state: mic
- * swaps for an ink send button with a white up-arrow.
- * Variant "conversation" (2d–5e): no mic — the right button is always
- * a surface circle with a right arrow, as drawn on every 2d–5e screen.
+ * Composer from DS 3.0 (Apple HIG): 52 high, pill (radius 26),
+ * white, 1px separator border. Placeholder/input = Body 17.
+ * Send = 32px tint circle (44px hit area). The app also carries
+ * a + attach button at the left and a mic in the empty state —
+ * DS 3.0 draws send only (see ds3-mapping.md gaps); both stay
+ * because the flows use them.
+ * Variant "conversation" (2d–5e): no mic — the right button is
+ * always a fill circle with a right arrow.
  */
 export default function Composer({
   onSend,
@@ -60,12 +62,12 @@ export default function Composer({
           2026-12-11): focus-within draws it when the input is
           focused; the global outline inside is suppressed in
           globals.css (see .composer). */}
-      <div className="composer flex items-center gap-1 rounded-full border border-line-focus bg-white p-1 focus-within:border-accent">
+      <div className="composer glass-regular flex h-[52px] items-center gap-1 rounded-full border border-glass-edge px-1 focus-within:border-accent">
         {showAttach && (
           <button
             type="button"
             aria-label={t("composer.attach")}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink hover:bg-line-subtle"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-fill"
           >
             <PlusIcon className="h-6 w-6" />
           </button>
@@ -80,29 +82,33 @@ export default function Composer({
           onChange={(e) => setValue(e.target.value)}
           placeholder={ph}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent px-1 text-[15px] leading-[22px] text-ink placeholder:text-ink-tertiary focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent px-1 text-body text-ink placeholder:text-ink-tertiary focus:outline-none"
         />
         {variant === "conversation" ? (
           <button
             type="submit"
             aria-label={t("composer.send")}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-ink hover:bg-line-subtle"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink"
           >
-            <ArrowRightIcon className="h-5 w-5" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-fill transition-colors hover:bg-line">
+              <ArrowRightIcon className="h-4 w-4" />
+            </span>
           </button>
         ) : typing ? (
           <button
             type="submit"
             aria-label={t("composer.send")}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white hover:bg-ink/90"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
           >
-            <ArrowUpIcon className="h-5 w-5" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent transition-colors hover:bg-accent-pressed">
+              <ArrowUpIcon className="h-4 w-4" />
+            </span>
           </button>
         ) : (
           <button
             type="button"
             aria-label={t("composer.dictate")}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink hover:bg-line-subtle"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-fill"
           >
             <MicIcon className="h-5 w-5" />
           </button>
