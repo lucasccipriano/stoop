@@ -9,6 +9,13 @@ A ideia: vender um móvel devia ser tão fácil como tirar uma foto.
 - **Comprar:** encontras a falar, fazes uma oferta e combinas o dia da recolha na conversa.
 - **Doar:** quando não vale a pena vender, doas a uma loja solidária real de Lisboa.
 
+<p>
+  <img src="docs/images/vender.png" width="49%" alt="Vender um artigo: enviar as fotos para a Boxie analisar">
+  <img src="docs/images/publicado.png" width="49%" alt="O anúncio publicado na Stoops">
+</p>
+
+> As imagens deste README são ecrãs reais da app.
+
 **No ar:** [stoop-sand.vercel.app](https://stoop-sand.vercel.app)
 
 ---
@@ -101,6 +108,8 @@ Para produção, `npm run build` e `npm start`. Em deploy (Vercel), repita as va
 5. Na recolha, escolha a urgência e os **dias e períodos** em que pode entregar o móvel. A morada exata nunca aparece: os compradores veem uma **área de cerca de 500 m** no mapa.
 6. Publique. O anúncio fica visível para todos e pode ser **editado ou apagado** em **Perfil › Os teus anúncios**.
 
+<img src="docs/images/revisao.png" width="320" alt="Passo de revisão do estado do artigo">
+
 ### Comprar
 
 1. Na **Home** ou em **Explorar**, navegue pelo catálogo (as categorias vêm dos anúncios que existem) ou peça à Boxie: **"Encontrar algo"** e escreva o que procura.
@@ -143,6 +152,8 @@ Para produção, `npm run build` e `npm start`. Em deploy (Vercel), repita as va
 - A app mostra quantos anúncios semelhantes encontrou.
 - Se nenhuma fonte responder, o preço fica a **€0** para definires à mão. Não há valores inventados.
 
+<img src="docs/images/preco.png" width="320" alt="Definir o preço e o preço mínimo do anúncio">
+
 ### 🗣️ Encontrar a falar
 
 **Como ativar:** **Boxie › Encontrar algo** e escreva o que procura.
@@ -172,6 +183,8 @@ Para produção, `npm run build` e `npm start`. Em deploy (Vercel), repita as va
 
 - O comprador escolhe entre os **dias e períodos que o vendedor definiu** ao publicar.
 - A escolha fica escrita na conversa, com texto adaptado a quem lê (comprador e vendedor veem versões diferentes da mesma confirmação).
+
+<img src="docs/images/recolha.png" width="320" alt="Escolher quando o móvel tem de sair e os dias de recolha">
 
 ### 🎁 Doar em vez de vender
 
@@ -268,6 +281,7 @@ src/
   data/             categorias e lojas solidárias
   context/          contexto de autenticação
 supabase/           scripts SQL (perfis, anúncios, mensagens, ofertas, presença, vizinhos)
+docs/images/        imagens deste README
 public/             imagens dos anúncios e recursos estáticos
 DECISIONS.md        registo de decisões onde o Figma era omisso
 ```
