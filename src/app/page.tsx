@@ -105,7 +105,7 @@ export default function Home() {
     .charAt(0)
     .toUpperCase();
   return (
-    <div className="mx-auto w-full max-w-[560px] px-4 pb-24">
+    <div className="mx-auto w-full max-w-[560px] px-4">
       {/* Wordmark row (46–84 in Figma; status bar is device chrome) */}
       <div className="flex h-9 items-center justify-between">
         <Link

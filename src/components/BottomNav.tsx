@@ -17,8 +17,10 @@ import {
  * TabBar from DS 3.0 Liquid Glass (iOS 26): a floating capsule
  * (358×64 on the 390 canvas, radius 32) inset 16 on the sides
  * and above the bottom edge, Glass/Regular fill + edge stroke,
- * content scrolling underneath. Five labelled tabs distributed
- * equally (the Figma file never reflowed the classic tab
+ * content scrolling underneath. Five tabs distributed
+ * equally (labels removed for a localhost test, Lucas
+ * 2026-12-14; the aria-labels stay on the links). The Figma
+ * file never reflowed the classic tab
  * x-positions after the shrink — equal flex is the natural
  * reading, see ds3-glass-mapping.md §8). Selected tab = SOLID
  * terracotta/050 pill (no glass on glass); unselected tertiary.
@@ -81,14 +83,6 @@ export default function BottomNav() {
         ? "bg-accent-soft text-accent"
         : "text-ink-tertiary hover:text-ink"
     }`;
-  const tabLabel = (active: boolean) =>
-    `text-caption-2 ${active ? "font-semibold" : ""}`;
-  // Sell only (Lucas, 2026-12-14): the centre label is the
-  // longest and wrapped left-aligned in PT ("Vender um
-  // artigo"); its span spans the tab and centres, so the
-  // wrap centres under the plus icon. Other tabs keep the
-  // original fit-content label.
-  const sellLabel = "w-full text-center text-caption-2 leading-tight";
 
   return (
     <nav
@@ -103,7 +97,6 @@ export default function BottomNav() {
           className={tabClass(isHome)}
         >
           <HomeIcon filled={isHome} className="h-6 w-6" />
-          <span className={tabLabel(isHome)}>{t("nav.home")}</span>
         </Link>
 
         <Link
@@ -113,7 +106,6 @@ export default function BottomNav() {
           className={tabClass(isPicks)}
         >
           <BookmarkIcon filled={isPicks} className="h-6 w-6" />
-          <span className={tabLabel(isPicks)}>{t("nav.picks")}</span>
         </Link>
 
         <Link
@@ -122,7 +114,6 @@ export default function BottomNav() {
           className={tabClass(false)}
         >
           <PlusIcon className="h-6 w-6" />
-          <span className={sellLabel}>{t("nav.sell")}</span>
         </Link>
 
         <Link
@@ -142,7 +133,6 @@ export default function BottomNav() {
               </span>
             )}
           </span>
-          <span className={tabLabel(isChats)}>{t("nav.chats")}</span>
         </Link>
 
         <Link
@@ -152,7 +142,6 @@ export default function BottomNav() {
           className={tabClass(isYou)}
         >
           <UserIcon filled={isYou} className="h-6 w-6" />
-          <span className={tabLabel(isYou)}>{t("nav.you")}</span>
         </Link>
       </div>
     </nav>
