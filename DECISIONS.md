@@ -5548,3 +5548,19 @@ artigo", the sell flow's top bar) is a different key
 and stays as it was. With the one-word label the tab
 reads Home / Picks / Sell / Chats / You, all centred;
 the sellLabel centring classes stay in place.
+
+## 2026-12-14 — Home bottom gap 16 + icon-only menu (Lucas, localhost test)
+
+Lucas circled the empty space between the last mosaic
+row and the floating menu on Home and asked for 16px,
+and for the menu labels removed, to test on localhost.
+The gap was ~128px: layout main pb-28 (112) stacked
+with Home's own pb-24 (96), over the capsule's 80px
+(16 bottom + 64 high). Fix: layout main pb-28 → pb-24
+(96 = 80 + 16) and Home's container pb-24 removed, so
+the end-of-content gap over the capsule is exactly
+16px (other menu pages inherit the same 16 from the
+layout padding). BottomNav: the five label spans are
+gone — icon-only tabs; aria-labels stay on the links.
+The nav.sell centring classes went with the labels.
+Localhost test only for now; not pushed.
