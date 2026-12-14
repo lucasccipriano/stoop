@@ -15,7 +15,7 @@ const en = {
   "nav.main": "Main navigation",
   "nav.home": "Home",
   "nav.picks": "Picks",
-  "nav.sell": "Sell an item",
+  "nav.sell": "Sell",
   "nav.chats": "Chats",
   "nav.you": "You",
 
@@ -769,7 +769,7 @@ const pt: Record<TranslationKey, string> = {
   "nav.main": "Navegação principal",
   "nav.home": "Início",
   "nav.picks": "Guardados",
-  "nav.sell": "Vender um artigo",
+  "nav.sell": "Vender",
   "nav.chats": "Conversas",
   "nav.you": "Tu",
 
