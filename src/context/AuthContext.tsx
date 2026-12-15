@@ -79,6 +79,68 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/**
+ * Demo auto-login (Lucas, 2026-12-15): the prototype opens
+ * already signed in to the shared test account, so a visitor
+ * (a recruiter, a reviewer) lands inside the app instead of
+ * on the login gate. The credentials come from
+ * NEXT_PUBLIC_DEMO_USERNAME / NEXT_PUBLIC_DEMO_PASSWORD — a
+ * throwaway account whose password is already public (it goes
+ * out in Lucas's cover letters), never a personal account.
+ * A manual sign-out sets a localStorage flag that turns the
+ * auto-login off for this browser until the next manual
+ * sign-in, so choosing to leave is respected. With the env
+ * vars unset (or Supabase unconfigured) nothing changes.
+ */
+const DEMO_OFF_KEY = "stoops:demo-off";
+
+function demoAutoLoginOff(): boolean {
+  try {
+    return window.localStorage.getItem(DEMO_OFF_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setDemoAutoLoginOff(off: boolean): void {
+  try {
+    if (off) window.localStorage.setItem(DEMO_OFF_KEY, "1");
+    else window.localStorage.removeItem(DEMO_OFF_KEY);
+  } catch {
+    // Storage unavailable (private mode): the flag is a
+    // courtesy, not a gate — carry on without it.
+  }
+}
+
+async function signInAsDemo(): Promise<User | null> {
+  const supabase = getSupabase();
+  const identifier = process.env.NEXT_PUBLIC_DEMO_USERNAME;
+  const password = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
+  if (!supabase || !identifier || !password) return null;
+  if (demoAutoLoginOff()) return null;
+  try {
+    let email = identifier.trim();
+    if (!email.includes("@")) {
+      // Same username resolution as the manual sign-in.
+      const { data, error } = await supabase.rpc("email_for_username", {
+        p_username: email.toLowerCase(),
+      });
+      if (error || !data) return null;
+      email = data as string;
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) return null;
+    return data.user ?? null;
+  } catch {
+    // Offline or unreachable: stay signed out; the next load
+    // tries again.
+    return null;
+  }
+}
+
 function callbackUrl(path: string): string {
   return `${window.location.origin}/auth/callback?next=${encodeURIComponent(path)}`;
 }
@@ -143,7 +205,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let alive = true;
     supabase.auth.getSession().then(async ({ data }) => {
       if (!alive) return;
-      const sessionUser = data.session?.user ?? null;
+      let sessionUser = data.session?.user ?? null;
+      if (!sessionUser) {
+        // No session of the visitor's own: fall back to the
+        // demo account, when one is configured (see
+        // signInAsDemo above). Awaited before loading clears,
+        // so gated screens never flash the login gate first.
+        sessionUser = await signInAsDemo();
+        if (!alive) return;
+      }
       setUser(sessionUser);
       if (sessionUser) await ensureProfile(sessionUser);
       setLoading(false);
@@ -298,6 +368,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: "invalid-credentials" };
       }
       if (data.user) {
+        // A manual sign-in re-arms the demo auto-login: the
+        // sign-out flag only stands until the next login.
+        setDemoAutoLoginOff(false);
         // The profile is loaded here (awaited) so the caller gets
         // the fresh location status — the login screen must not
         // decide from the pre-login status ("undecided"), or the
@@ -313,6 +386,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    // A manual sign-out also turns the demo auto-login off for
+    // this browser (see DEMO_OFF_KEY above): leaving the demo
+    // account must not bounce the visitor straight back in.
+    setDemoAutoLoginOff(true);
     const supabase = getSupabase();
     if (supabase) await supabase.auth.signOut();
     setUser(null);

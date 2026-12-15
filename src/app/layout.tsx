@@ -42,7 +42,7 @@ export default function RootLayout({
               >
                 Skip to content
               </a>
-              <main id="conteudo" className="flex-1 pb-[104px]">
+              <main id="conteudo" className="flex-1 pb-28">
                 {children}
               </main>
               <BottomNav />

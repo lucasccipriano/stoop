@@ -5561,7 +5561,31 @@ with Home's own pb-24 (96), over the capsule's 80px
 the end-of-content gap over the capsule is exactly
 16px (other menu pages inherit the same 16 from the
 layout padding). Lucas then set it to 24 the same
-night: layout main is now pb-[104px] (80 + 24). BottomNav: the five label spans are
+night: layout main went to pb-[104px] (80 + 24) and
+then to pb-28 (112 = 80 + 32) at his word — the gap
+is 32px, with Home's own pb-24 staying removed. BottomNav: the five label spans are
 gone — icon-only tabs; aria-labels stay on the links.
 The nav.sell centring classes went with the labels.
 Localhost test only for now; not pushed.
+
+## 2026-12-15 — Demo auto-login with the test account (Lucas)
+
+At Lucas's word ("Implementa o login automático com a conta
+de teste"): when the app loads with no session of the
+visitor's own, AuthProvider now signs in to the shared test
+account automatically, so anyone opening the prototype
+(recruiters, reviewers) lands inside the app instead of on
+the login gate. Credentials come from NEXT_PUBLIC_DEMO_USERNAME
+/ NEXT_PUBLIC_DEMO_PASSWORD (username resolved to its email
+via the same RPC as the manual sign-in); Lucas adds them to
+the Mac .env.local and to Vercel himself — the account is the
+throwaway test account whose password already goes out in
+his cover letters, never a personal account. Guards: with
+the vars unset or Supabase unconfigured nothing changes; a
+manual sign-out sets localStorage stoops:demo-off so the
+visitor is not bounced back in, and the next manual sign-in
+clears that flag. The attempt is awaited inside the initial
+getSession, so gated screens never flash the login gate
+first. Verified: tsc clean; the VM copy (no keys, no demo
+vars) renders unchanged. End-to-end proof needs the vars set
+on the Mac/Vercel.
